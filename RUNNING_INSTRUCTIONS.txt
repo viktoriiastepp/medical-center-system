@@ -1,0 +1,48 @@
+MEDICAL CENTER MANAGEMENT SYSTEM - RUNNING INSTRUCTIONS
+======================================================
+
+1. REQUIREMENTS
+   - Java 21 (check with: java -version)
+   - Nothing else. The database (H2) is built in and runs in memory: no setup needed.
+
+2. START THE APPLICATION
+   java -jar TeamName_MedicalCenter.jar
+
+   The application uses port 8080. Wait for the line "Started MedicalCenterApplication".
+
+3. OPEN IT
+   Swagger UI (recommended): http://localhost:8080/swagger-ui.html
+   API base URL:             http://localhost:8080/api
+
+   In Swagger, click "Authorize" and enter a username and password from the list below.
+
+4. LOGINS (one per role, all with password demo123)
+   Receptionist ............ reception
+   Dentist ................. dr.brown    (Dr. Michael Brown)
+   Podiatrist .............. dr.wilson   (Dr. Sarah Wilson)
+   Finance ................. finance
+   System administrator .... admin
+
+5. SAMPLE DATA TO TRY
+   Patients:     PAT-0001 John Smith (two cases), PAT-0002 Mary Jones, PAT-0003 Peter White
+   Cases:        DEN-001 (dental, completed, approved, estimate 200, actual 180)
+                 POD-001 (podiatry, completed, approved, estimate 140, actual 120)
+                 POD-002 (podiatry, open, Mary Jones)
+   Specialists:  ID 1 Dr. Michael Brown (dentistry), ID 2 Dr. Sarah Wilson (podiatry)
+   Appointments: APT-1001 to APT-1006 (three of them today)
+
+   Things to try:
+   - As finance: GET /api/finance/patients/PAT-0001/summary
+     -> remaining budget 200.00, outstanding balance 50.00
+   - As finance: POST /api/specialist-payments/calculate
+     -> 108.00 + 72.00 = 180.00
+   - As dr.brown: POST /api/patients/PAT-0001/lock, then as dr.wilson
+     POST /api/patients/PAT-0001/lock -> 409 "currently being edited"
+   - As dr.wilson: PUT /api/cases/DEN-001/dental-record -> 403
+   - As reception: GET /api/cases/DEN-001 -> clinical record hidden
+   - As reception: book an appointment for specialist 1 at the same time as
+     an existing one -> 409 conflict
+
+6. RUN THE TESTS (from the source folder)
+   mvn test
+   Coverage report: target/site/jacoco/index.html

@@ -1,0 +1,40 @@
+# Demo script (live demo and video)
+
+Run `java -jar target/TeamName_MedicalCenter.jar` and open http://localhost:8080/swagger-ui.html. To switch user, click **Authorize**, then **Logout**, then log in as the next user. The password is `demo123` for everyone.
+
+| # | Who presents | Log in as | Request | What to say |
+|---|---|---|---|---|
+| 1 | Alejandro | `reception` | `POST /api/patients` with a new patient | Gets ID PAT-0004 automatically |
+| 2 | Alejandro | `reception` | `POST /api/patients` with a blank first name and a bad email | **Handled error:** 400, and the body names each wrong field |
+| 3 | Alejandro | `reception` | `GET /api/specialists`, then `POST /api/appointments` for specialist 1, tomorrow 10:00, 45 min | Booking works |
+| 4 | Alejandro | `reception` | Same booking again at 10:30 | **Handled error:** 409, the specialist already has an overlapping appointment |
+| 5 | Alejandro | `reception` | `POST /api/appointments/{code}/reminder`, then `GET /api/appointments/reminders` | Mock reminder logged |
+| 6 | Alesia | `dr.brown` | `POST /api/patients/PAT-0001/lock` | Dr. Brown now holds the edit lock until +15 min |
+| 7 | Alesia | `dr.wilson` | `POST /api/patients/PAT-0001/lock` | **Handled error:** 409, being edited by dr.brown until hh:mm |
+| 8 | Alesia | `dr.wilson` | `GET /api/patients/PAT-0001` | Read-only view still works (our policy) |
+| 9 | Viktoriia | `dr.brown` | `POST /api/cases/dental` for PAT-0001, estimate 150 | Creates DEN-002 with dental fields (teeth) |
+| 10 | Viktoriia | `dr.brown` | `DELETE /api/patients/PAT-0001/lock` | Lock released |
+| 11 | Viktoriia | `dr.wilson` | `PUT /api/cases/DEN-001/dental-record` | **Handled error:** 403, a podiatrist cannot edit a dental case |
+| 12 | Viktoriia | `reception` | `GET /api/cases/DEN-001` | `clinicalRecordHidden: true`, so reception can't see clinical notes |
+| 13 | Kohana | `finance` | `GET /api/finance/patients/PAT-0001/summary` | Budget 500, actual 300, remaining 200, paid 250, outstanding 50 |
+| 14 | Kohana | `dr.brown` | Lock PAT-0001, then `PUT /api/cases/DEN-002/estimate` with 900 | **Handled error:** 422, budget exceeded |
+| 15 | Kohana | `finance` | `POST /api/specialist-payments/calculate` | 108 + 72 = 180 (DEN-002 not paid: not completed) |
+| 16 | Kohana | `finance` | `PUT /api/specialist-payments/rule` with `{"type":"PERCENTAGE","value":150}` | **Handled error:** 400, invalid rule |
+| 17 | Kohana | `finance` | `GET /api/audit` | Who changed which cost, budget or approval, and when |
+| 18 | Kohana | `admin` | `GET /api/dashboard` | Appendix H dashboard |
+| 19 | Alesia | — | In IntelliJ or a terminal: `mvn test`, then open `target/site/jacoco/index.html` | All tests green, plus coverage |
+
+Sample request bodies:
+
+```json
+POST /api/patients
+{"firstName":"Anna","lastName":"Lopez","dateOfBirth":"1992-04-01","phone":"+34 611 111 111","email":"anna@example.com","address":"Madrid","emergencyContact":"Luis Lopez"}
+
+POST /api/appointments
+{"patientCode":"PAT-0004","specialistId":1,"startTime":"2026-12-05T10:00:00","durationMinutes":45,"type":"Initial consultation","confirmed":true}
+
+POST /api/cases/dental
+{"patientCode":"PAT-0001","estimatedCost":150,"record":{"visitDate":"2026-12-01","diagnosis":"Dental caries","treatmentType":"Restoration","observations":"One cavity","treatmentPlan":"Restoration; follow-up","affectedTeeth":"26","xrayTaken":true}}
+```
+
+Change the dates so they're in the future (appointments) or today or earlier (visit dates) on the day you present.
