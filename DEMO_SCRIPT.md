@@ -6,8 +6,8 @@ Run `java -jar target/Team7_MedicalCenter.jar` and open http://localhost:8080/sw
 |---|---|---|---|---|
 | 1 | Alejandro | `reception` | `POST /api/patients` with a new patient | Gets ID PAT-0004 automatically |
 | 2 | Alejandro | `reception` | `POST /api/patients` with a blank first name and a bad email | **Handled error:** 400, and the body names each wrong field |
-| 3 | Alejandro | `reception` | `GET /api/specialists`, then `POST /api/appointments` for specialist 1, tomorrow 10:00, 45 min | Booking works |
-| 4 | Alejandro | `reception` | Same booking again at 10:30 | **Handled error:** 409, the specialist already has an overlapping appointment |
+| 3 | Alejandro | `reception` | `GET /api/specialists`, then `POST /api/appointments` for specialist 1, tomorrow 11:00, 45 min | Booking works (APT-1007 already occupies tomorrow 10:00) |
+| 4 | Alejandro | `reception` | `POST /api/appointments` for specialist 1 at tomorrow 10:00 (same as APT-1007) | **Handled error:** 409 conflict (works any time of day) |
 | 5 | Alejandro | `reception` | `POST /api/appointments/{code}/reminder`, then `GET /api/appointments/reminders` | Mock reminder logged |
 | 6 | Alesia | `dr.brown` | `POST /api/patients/PAT-0001/lock` | Dr. Brown now holds the edit lock until +15 min |
 | 7 | Alesia | `dr.wilson` | `POST /api/patients/PAT-0001/lock` | **Handled error:** 409, being edited by dr.brown until hh:mm |
@@ -30,8 +30,17 @@ Sample request bodies:
 POST /api/patients
 {"firstName":"Anna","lastName":"Lopez","dateOfBirth":"1992-04-01","phone":"+34 611 111 111","email":"anna@example.com","address":"Madrid","emergencyContact":"Luis Lopez"}
 
-POST /api/appointments
-{"patientCode":"PAT-0004","specialistId":1,"startTime":"2026-12-05T10:00:00","durationMinutes":45,"type":"Initial consultation","confirmed":true}
+POST /api/appointments (free slot — tomorrow 11:00)
+{"patientCode":"PAT-0004","specialistId":1,"startTime":"2026-12-02T11:00:00","durationMinutes":45,"type":"Initial consultation","confirmed":true}
+
+POST /api/appointments (conflict with seeded APT-1007 — tomorrow 10:00)
+{"patientCode":"PAT-0002","specialistId":1,"startTime":"2026-12-02T10:00:00","durationMinutes":45,"type":"Conflict demo","confirmed":true}
+
+POST /api/users (as admin)
+{"username":"dr.new","password":"demo123","fullName":"Dr. New Dentist","role":"DENTIST"}
+
+POST /api/specialists (as reception, after creating the login)
+{"name":"Dr. New Dentist","specialty":"DENTISTRY","username":"dr.new"}
 
 POST /api/cases/dental
 {"patientCode":"PAT-0001","estimatedCost":150,"record":{"visitDate":"2026-12-01","diagnosis":"Dental caries","treatmentType":"Restoration","observations":"One cavity","treatmentPlan":"Restoration; follow-up","affectedTeeth":"26","xrayTaken":true}}

@@ -81,4 +81,26 @@ class ApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalPayment").value(180.0));
     }
+
+    @Test
+    void unsupportedHttpMethod_returns405WithJsonBody() throws Exception {
+        mvc.perform(patch("/api/patients/PAT-0001").with(httpBasic("reception", PASSWORD))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.status").value(405))
+                .andExpect(jsonPath("$.path").value("/api/patients/PAT-0001"));
+    }
+
+    @Test
+    void adminCanListUsers() throws Exception {
+        mvc.perform(get("/api/users").with(httpBasic("admin", PASSWORD)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].username").exists());
+    }
+
+    @Test
+    void receptionCannotListUsers() throws Exception {
+        mvc.perform(get("/api/users").with(httpBasic("reception", PASSWORD)))
+                .andExpect(status().isForbidden());
+    }
 }

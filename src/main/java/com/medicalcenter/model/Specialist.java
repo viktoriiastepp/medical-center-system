@@ -37,6 +37,9 @@ public class Specialist {
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
     public SpecialtyType getSpecialty() { return specialty; }
+    public void setSpecialty(SpecialtyType specialty) { this.specialty = specialty; }
     public UserAccount getUserAccount() { return userAccount; }
+    public void setUserAccount(UserAccount userAccount) { this.userAccount = userAccount; }
 }

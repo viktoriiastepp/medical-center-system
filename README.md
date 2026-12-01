@@ -33,8 +33,8 @@ mvn test
 
 The coverage report is written to `target/site/jacoco/index.html`.
 
-- 72 unit tests (JUnit 5 + Mockito) on the service layer, in `src/test/java/com/medicalcenter/service`
-- 8 integration tests (`@SpringBootTest`), in `src/test/java/com/medicalcenter/integration`, including a two-thread record-lock test
+- 73 unit tests (JUnit 5 + Mockito) on the service layer, in `src/test/java/com/medicalcenter/service`
+- 12 integration tests (`@SpringBootTest`), in `src/test/java/com/medicalcenter/integration`, including two-thread record-lock races (fresh lock and expired-lock takeover)
 
 ## Architecture
 
@@ -58,11 +58,14 @@ controller  ->  service  ->  repository  ->  H2 (in memory)
 
 ## Key design decisions
 
-- **Record locking.** We combine both accepted approaches. A `RecordLock` row is checked inside a `@Transactional` service method, with a 15-minute timeout. A unique constraint on `patientId` makes sure two simultaneous requests can never both get the lock. `@Version` on `Patient` and `MedicalCase` adds optimistic locking as a second safety net.
+- **Record locking.** A `RecordLock` row is checked inside a `@Transactional` service method, with a 15-minute timeout. A unique constraint on `patientId` stops two simultaneous *creates*. `@Version` on `RecordLock` stops two users both taking over an *expired* lock at once (optimistic locking → HTTP 409). `@Version` on `Patient` and `MedicalCase` adds a second safety net for edits.
 - **Read-only access while locked.** It is allowed. Anyone can view a locked record, but only the lock holder can change it. A receptionist may need contact details while a dentist is editing.
 - **Money.** `BigDecimal` with 2 decimals, rounded half-up. Budget, invoice and payment are separate classes (Appendix E).
+- **Budgets are per patient, not per case.** Appendix E shows one patient budget that all of that patient's cases share. Case estimates must fit the remaining patient budget; a patient with no budget set is not limited (finance can set one later with `PUT /api/finance/patients/{code}/budget`). Per-case approved budgets from Appendix D are represented as the case estimate after approval, not as a separate budget entity.
+- **No image or file uploads.** Dental and podiatry records use an `xrayTaken` flag and text fields. Uploads were skipped to avoid the extra attack surface (content-type allow-lists, size limits, safe storage names) within the project timeframe; clinical content stays structured fields in the database.
 - **Payment eligibility.** Only cases that are both `COMPLETED` and `APPROVED` are paid.
 - **Access control.** Enforced in the service layer (`AccessControlService`), not only in the API. A podiatrist cannot edit a dental case, and receptionists and finance staff never receive clinical notes.
+- **Admin and reception maintenance.** `ADMIN` manages accounts via `/api/users` (list, create with BCrypt password, change role). Reception maintains specialists and departments via `/api/specialists` and `/api/departments` (departments are the specialty types).
 
 ## Sample data
 

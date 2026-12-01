@@ -12,13 +12,14 @@ import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Only one user can edit a patient record at a time (Appendix G).
- * The check runs in a transaction, and the unique patientId column in the database
- * guarantees that two simultaneous requests can never both create a lock.
+ * A unique patientId column stops two insert races. {@code @Version} on RecordLock stops two
+ * users both renewing an expired lock at once (optimistic locking → 409).
  * Other users can still read the record while it is locked.
  */
 @Service
@@ -48,7 +49,13 @@ public class RecordLockService {
             }
             // Expired lock, or the same user asking again: take it over and restart the timer.
             lock.renew(username, now, now.plus(timeout));
-            return lockRepository.save(lock);
+            try {
+                return lockRepository.saveAndFlush(lock);
+            } catch (OptimisticLockingFailureException raceLost) {
+                // Another request renewed this expired lock at the same moment.
+                throw new RecordLockedException("This patient's record is currently being edited by another user. "
+                        + "Please wait until the record becomes available.");
+            }
         }
         try {
             return lockRepository.saveAndFlush(new RecordLock(patientId, username, now, now.plus(timeout)));

@@ -3,7 +3,11 @@ package com.medicalcenter.model;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-/** Edit lock on a patient record (Appendix G). The unique patientId column stops two locks existing at once. */
+/**
+ * Edit lock on a patient record (Appendix G).
+ * Unique patientId stops two rows for the same patient; {@code @Version} stops two users
+ * both taking over an expired lock at the same moment (optimistic locking).
+ */
 @Entity
 public class RecordLock {
 
@@ -22,6 +26,9 @@ public class RecordLock {
 
     @Column(nullable = false)
     private LocalDateTime expiresAt;
+
+    @Version
+    private Long version;
 
     protected RecordLock() {
     }
@@ -52,4 +59,5 @@ public class RecordLock {
     public String getLockedBy() { return lockedBy; }
     public LocalDateTime getLockedAt() { return lockedAt; }
     public LocalDateTime getExpiresAt() { return expiresAt; }
+    public Long getVersion() { return version; }
 }

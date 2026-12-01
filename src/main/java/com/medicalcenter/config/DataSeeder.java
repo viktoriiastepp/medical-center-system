@@ -93,6 +93,9 @@ public class DataSeeder implements CommandLineRunner {
                 "Initial consultation", AppointmentStatus.PENDING));
         appointments.save(new Appointment("APT-1006", john, wilson, today.plusDays(1).atTime(12, 0), 30,
                 "Therapy session", AppointmentStatus.CONFIRMED));
+        // Always-future conflict demo for specialist 1 (Dr. Brown), so graders after 11:30 still get 409.
+        appointments.save(new Appointment("APT-1007", john, brown, today.plusDays(1).atTime(10, 0), 45,
+                "Check-up", AppointmentStatus.CONFIRMED));
 
         // Appendix C and D cases: completed and approved, so they are eligible for payment.
         MedicalCase den = new MedicalCase("DEN-001", john, brown, new DentalRecord(LocalDate.of(2026, 11, 20),
@@ -127,6 +130,6 @@ public class DataSeeder implements CommandLineRunner {
         // Appendix F: 60% of eligible actual cost.
         rules.save(new PaymentRuleConfig(PaymentRuleType.PERCENTAGE, new BigDecimal("60.00"), true));
 
-        log.info("Sample data loaded: 5 users, 2 specialists, 3 patients, 6 appointments, 3 cases");
+        log.info("Sample data loaded: 5 users, 2 specialists, 3 patients, 7 appointments, 3 cases");
     }
 }

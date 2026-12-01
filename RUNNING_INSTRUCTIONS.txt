@@ -29,7 +29,7 @@ MEDICAL CENTER MANAGEMENT SYSTEM - RUNNING INSTRUCTIONS
                  POD-001 (podiatry, completed, approved, estimate 140, actual 120)
                  POD-002 (podiatry, open, Mary Jones)
    Specialists:  ID 1 Dr. Michael Brown (dentistry), ID 2 Dr. Sarah Wilson (podiatry)
-   Appointments: APT-1001 to APT-1006 (three of them today)
+   Appointments: APT-1001 to APT-1007 (three today; APT-1006 and APT-1007 tomorrow)
 
    Things to try:
    - As finance: GET /api/finance/patients/PAT-0001/summary
@@ -40,8 +40,21 @@ MEDICAL CENTER MANAGEMENT SYSTEM - RUNNING INSTRUCTIONS
      POST /api/patients/PAT-0001/lock -> 409 "currently being edited"
    - As dr.wilson: PUT /api/cases/DEN-001/dental-record -> 403
    - As reception: GET /api/cases/DEN-001 -> clinical record hidden
-   - As reception: book an appointment for specialist 1 at the same time as
-     an existing one -> 409 conflict
+   - As reception: book specialist 1 at the same time as APT-1007 (tomorrow 10:00).
+     Exact body (always returns 409, morning or afternoon):
+     POST /api/appointments
+     {
+       "patientCode": "PAT-0002",
+       "specialistId": 1,
+       "startTime": "<tomorrow>T10:00:00",
+       "durationMinutes": 45,
+       "type": "Conflict demo",
+       "confirmed": true
+     }
+     Replace <tomorrow> with tomorrow's date, e.g. 2026-12-02T10:00:00.
+     APT-1007 already occupies Dr. Brown tomorrow 10:00–10:45.
+   - As admin: GET /api/users, POST /api/users to create a login, PUT /api/users/{username}/role
+   - As reception: GET /api/departments, POST /api/specialists to add a specialist linked to a login
 
 6. RUN THE TESTS (from the source folder)
    mvn test

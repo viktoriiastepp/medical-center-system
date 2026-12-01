@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 
 /** Appendix G: Dr. Brown locks at 10:00 until 10:15; Dr. Wilson has to wait. */
 @ExtendWith(MockitoExtension.class)
@@ -83,6 +84,15 @@ class RecordLockServiceTest {
         when(lockRepository.findByPatientId(1L)).thenReturn(Optional.empty());
         when(lockRepository.saveAndFlush(any(RecordLock.class)))
                 .thenThrow(new DataIntegrityViolationException("unique constraint"));
+
+        assertThrows(RecordLockedException.class, () -> service.acquire(1L, "dr.wilson"));
+    }
+
+    @Test
+    void acquire_turnsOptimisticLockOnExpiredTakeoverIntoRecordLockedException() {
+        existingLock("dr.brown", -1);
+        when(lockRepository.saveAndFlush(any(RecordLock.class)))
+                .thenThrow(new OptimisticLockingFailureException("version conflict"));
 
         assertThrows(RecordLockedException.class, () -> service.acquire(1L, "dr.wilson"));
     }
