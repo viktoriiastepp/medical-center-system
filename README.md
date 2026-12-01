@@ -9,8 +9,8 @@ A Spring Boot 3 REST API for a medical center with dentistry and podiatry. It ha
 Requires Java 21 and Maven (IntelliJ includes Maven).
 
 ```bash
-mvn clean package          # compiles, runs all tests, builds target/TeamName_MedicalCenter.jar
-java -jar target/TeamName_MedicalCenter.jar
+mvn clean package          # compiles, runs all tests, builds target/Team7_MedicalCenter.jar
+java -jar target/Team7_MedicalCenter.jar
 ```
 
 Then open **http://localhost:8080/swagger-ui.html**, click **Authorize**, and log in with one of the demo accounts below.

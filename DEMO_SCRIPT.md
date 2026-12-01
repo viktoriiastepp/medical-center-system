@@ -1,6 +1,6 @@
 # Demo script (live demo and video)
 
-Run `java -jar target/TeamName_MedicalCenter.jar` and open http://localhost:8080/swagger-ui.html. To switch user, click **Authorize**, then **Logout**, then log in as the next user. The password is `demo123` for everyone.
+Run `java -jar target/Team7_MedicalCenter.jar` and open http://localhost:8080/swagger-ui.html. To switch user, click **Authorize**, then **Logout**, then log in as the next user. The password is `demo123` for everyone.
 
 | # | Who presents | Log in as | Request | What to say |
 |---|---|---|---|---|
