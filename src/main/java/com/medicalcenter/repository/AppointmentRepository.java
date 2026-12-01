@@ -14,6 +14,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     List<Appointment> findBySpecialistIdAndStatusIn(Long specialistId, Collection<AppointmentStatus> statuses);
 
+    boolean existsBySpecialistId(Long specialistId);
+
     List<Appointment> findByStartTimeBetweenOrderByStartTime(LocalDateTime from, LocalDateTime to);
 
     List<Appointment> findByPatientCodeOrderByStartTime(String patientCode);

@@ -1,6 +1,6 @@
 # Medical Center Management System
 
-A Spring Boot 3 REST API for a medical center with dentistry and podiatry. It handles patients, appointments, specialty-specific clinical records, budgets, invoices and payments, specialist payouts, an edit lock on patient records, and an audit log.
+A Spring Boot 3 REST API for a medical center with dentistry and podiatry. It handles patients, appointments, specialty-specific clinical records, budgets, invoices and payments, specialist payouts, an edit lock on patient records, an audit log, and admin/reception account and specialist maintenance.
 
 **Git repository:** `https://github.com/viktoriiastepp/medical-center-system.git`
 
@@ -29,12 +29,33 @@ The demo password comes from `app.demo-password` and can be changed with the `DE
 
 ```bash
 mvn test
+# or a full build with the JAR:
+mvn clean package
 ```
 
 The coverage report is written to `target/site/jacoco/index.html`.
 
-- 73 unit tests (JUnit 5 + Mockito) on the service layer, in `src/test/java/com/medicalcenter/service`
-- 12 integration tests (`@SpringBootTest`), in `src/test/java/com/medicalcenter/integration`, including two-thread record-lock races (fresh lock and expired-lock takeover)
+- **88 unit tests** (JUnit 5 + Mockito) on the service layer, in `src/test/java/com/medicalcenter/service` (counts toward the required unit-test total)
+- **12 integration tests** (`@SpringBootTest`), in `src/test/java/com/medicalcenter/integration`, including two-thread record-lock races (fresh lock and expired-lock takeover)
+- **100 tests in total**, JaCoCo instruction coverage **~73%** (line coverage ~78%; see `target/site/jacoco/index.html`)
+
+## Main API areas
+
+| Area | Base path | Notes |
+|---|---|---|
+| Auth | `GET /api/me` | Who is logged in |
+| Patients | `/api/patients` | Register, search, update (update needs a record lock) |
+| Record lock | `/api/patients/{code}/lock` | Acquire / status / release (Appendix G) |
+| Appointments | `/api/appointments` | Book, reschedule, status, mock reminders |
+| Specialists & departments | `/api/specialists`, `/api/departments` | List for everyone; create/update for reception/admin |
+| Cases | `/api/cases` | Dental and podiatry cases and clinical records |
+| Finance | `/api/finance` | Patient budget, payments, invoices, summary |
+| Specialist payments | `/api/specialist-payments` | Payment rule and payouts |
+| Audit | `/api/audit` | Cost/budget/approval changes |
+| Dashboard | `/api/dashboard` | Admin overview (Appendix H) |
+| Users | `/api/users` | Admin only: list, create (BCrypt), change role |
+
+Unsupported HTTP methods return **405** with the standard JSON error body. Business conflicts (lock, duplicate, appointment overlap) return **409**. Illegal operations (budget exceeded, bad specialty/login change) return **422**.
 
 ## Architecture
 
@@ -46,7 +67,7 @@ controller  ->  service  ->  repository  ->  H2 (in memory)
 | Package | Contents |
 |---|---|
 | `controller` | REST endpoints. No business rules. |
-| `service` | Every business rule: overlaps, budgets, payments, locking, access |
+| `service` | Every business rule: overlaps, budgets, payments, locking, access, user/specialist admin |
 | `service.payment` | `PaymentRule` strategy: `PercentageRule`, `FixedFeeRule` |
 | `service.notification` | `NotificationSender` interface and the mock `LoggingNotificationSender` |
 | `repository` | Spring Data JPA repositories |
@@ -65,8 +86,10 @@ controller  ->  service  ->  repository  ->  H2 (in memory)
 - **No image or file uploads.** Dental and podiatry records use an `xrayTaken` flag and text fields. Uploads were skipped to avoid the extra attack surface (content-type allow-lists, size limits, safe storage names) within the project timeframe; clinical content stays structured fields in the database.
 - **Payment eligibility.** Only cases that are both `COMPLETED` and `APPROVED` are paid.
 - **Access control.** Enforced in the service layer (`AccessControlService`), not only in the API. A podiatrist cannot edit a dental case, and receptionists and finance staff never receive clinical notes.
-- **Admin and reception maintenance.** `ADMIN` manages accounts via `/api/users` (list, create with BCrypt password, change role). Reception maintains specialists and departments via `/api/specialists` and `/api/departments` (departments are the specialty types).
+- **Admin and reception maintenance.** `ADMIN` manages accounts via `/api/users` (list, create with BCrypt password, change role). Usernames are trimmed before the duplicate check. A role change is refused (422) if the user is linked to a specialist. Reception maintains specialists and departments via `/api/specialists` and `/api/departments` (departments are the specialty types). Renaming a specialist is always allowed; changing specialty or linked login is refused (422) if they already have cases or appointments, so existing cases stay editable.
 
 ## Sample data
 
 This loads at startup and is all invented. It follows the John Smith scenario from the brief: two specialties, one patient with several cases, and the numbers from Appendices E and F (€300 charged, €250 paid, €200 budget remaining, €50 outstanding, and specialist payments of €108 + €72 = €180).
+
+Appointments include **APT-1007**: Dr. Brown tomorrow at 10:00, so the conflict demo returns **409** at any time of day (not 400 "must be in the future").

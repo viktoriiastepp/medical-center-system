@@ -17,4 +17,6 @@ public interface MedicalCaseRepository extends JpaRepository<MedicalCase, Long> 
     long countBySpecialty(SpecialtyType specialty);
 
     long countByStatusIn(Collection<CaseStatus> statuses);
+
+    boolean existsBySpecialistId(Long specialistId);
 }

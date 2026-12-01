@@ -30,6 +30,7 @@ MEDICAL CENTER MANAGEMENT SYSTEM - RUNNING INSTRUCTIONS
                  POD-002 (podiatry, open, Mary Jones)
    Specialists:  ID 1 Dr. Michael Brown (dentistry), ID 2 Dr. Sarah Wilson (podiatry)
    Appointments: APT-1001 to APT-1007 (three today; APT-1006 and APT-1007 tomorrow)
+   Departments:  DENTISTRY, PODIATRY (GET /api/departments)
 
    Things to try:
    - As finance: GET /api/finance/patients/PAT-0001/summary
@@ -53,9 +54,34 @@ MEDICAL CENTER MANAGEMENT SYSTEM - RUNNING INSTRUCTIONS
      }
      Replace <tomorrow> with tomorrow's date, e.g. 2026-12-02T10:00:00.
      APT-1007 already occupies Dr. Brown tomorrow 10:00–10:45.
-   - As admin: GET /api/users, POST /api/users to create a login, PUT /api/users/{username}/role
-   - As reception: GET /api/departments, POST /api/specialists to add a specialist linked to a login
+   - Unsupported method: PATCH /api/patients/PAT-0001 -> 405 with the standard JSON error body
+   - As admin: user management
+     GET  /api/users
+     POST /api/users
+     {
+       "username": "dr.new",
+       "password": "demo123",
+       "fullName": "Dr. New Dentist",
+       "role": "DENTIST"
+     }
+     PUT /api/users/{username}/role   {"role":"FINANCE"}
+     Role change is refused with 422 if the user is linked to a specialist.
+     Leading/trailing spaces in username are trimmed before the duplicate check.
+   - As reception: specialists and departments
+     GET  /api/departments
+     POST /api/specialists
+     {
+       "name": "Dr. New Dentist",
+       "specialty": "DENTISTRY",
+       "username": "dr.new"
+     }
+     PUT /api/specialists/{id} may rename freely; specialty or linked-login changes
+     are refused with 422 if the specialist already has cases or appointments.
 
 6. RUN THE TESTS (from the source folder)
    mvn test
-   Coverage report: target/site/jacoco/index.html
+   or: mvn clean package
+
+   Expected: Tests run: 100, Failures: 0 (88 unit + 12 integration).
+   Coverage report: target/site/jacoco/index.html (~73% instruction coverage).
+   JAR output: target/Team7_MedicalCenter.jar

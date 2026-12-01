@@ -22,7 +22,10 @@ Run `java -jar target/Team7_MedicalCenter.jar` and open http://localhost:8080/sw
 | 16 | Kohana | `finance` | `PUT /api/specialist-payments/rule` with `{"type":"PERCENTAGE","value":150}` | **Handled error:** 400, invalid rule |
 | 17 | Kohana | `finance` | `GET /api/audit` | Who changed which cost, budget or approval, and when |
 | 18 | Kohana | `admin` | `GET /api/dashboard` | Appendix H dashboard |
-| 19 | Alesia | — | In IntelliJ or a terminal: `mvn test`, then open `target/site/jacoco/index.html` | All tests green, plus coverage |
+| 19 | Kohana | `admin` | `GET /api/users`, then `POST /api/users` for `dr.new` | Admin manages accounts (BCrypt password) |
+| 20 | Alejandro | `reception` | `GET /api/departments`, then `POST /api/specialists` for `dr.new` | Reception maintains specialists and departments |
+| 21 | Alejandro | `admin` | `PUT /api/users/dr.brown/role` with `RECEPTIONIST` | **Handled error:** 422, user is linked to a specialist |
+| 22 | Alesia | — | `mvn test` (or `mvn clean package`), open `target/site/jacoco/index.html` | **100 tests** green (88 unit + 12 integration), ~73% instruction coverage |
 
 Sample request bodies:
 
@@ -39,8 +42,14 @@ POST /api/appointments (conflict with seeded APT-1007 — tomorrow 10:00)
 POST /api/users (as admin)
 {"username":"dr.new","password":"demo123","fullName":"Dr. New Dentist","role":"DENTIST"}
 
+PUT /api/users/dr.brown/role (as admin — expect 422 while linked to a specialist)
+{"role":"RECEPTIONIST"}
+
 POST /api/specialists (as reception, after creating the login)
 {"name":"Dr. New Dentist","specialty":"DENTISTRY","username":"dr.new"}
+
+PUT /api/specialists/1 (rename only — always allowed)
+{"name":"Dr. Michael Brown","specialty":"DENTISTRY","username":"dr.brown"}
 
 POST /api/cases/dental
 {"patientCode":"PAT-0001","estimatedCost":150,"record":{"visitDate":"2026-12-01","diagnosis":"Dental caries","treatmentType":"Restoration","observations":"One cavity","treatmentPlan":"Restoration; follow-up","affectedTeeth":"26","xrayTaken":true}}

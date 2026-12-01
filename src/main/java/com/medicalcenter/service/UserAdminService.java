@@ -7,6 +7,7 @@ import com.medicalcenter.exception.InvalidOperationException;
 import com.medicalcenter.exception.ResourceNotFoundException;
 import com.medicalcenter.model.Role;
 import com.medicalcenter.model.UserAccount;
+import com.medicalcenter.repository.SpecialistRepository;
 import com.medicalcenter.repository.UserAccountRepository;
 import java.util.List;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,11 +19,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserAdminService {
 
     private final UserAccountRepository users;
+    private final SpecialistRepository specialists;
     private final AccessControlService access;
     private final PasswordEncoder passwordEncoder;
 
-    public UserAdminService(UserAccountRepository users, AccessControlService access, PasswordEncoder passwordEncoder) {
+    public UserAdminService(UserAccountRepository users, SpecialistRepository specialists,
+                            AccessControlService access, PasswordEncoder passwordEncoder) {
         this.users = users;
+        this.specialists = specialists;
         this.access = access;
         this.passwordEncoder = passwordEncoder;
     }
@@ -36,10 +40,14 @@ public class UserAdminService {
     @Transactional
     public UserAccount create(CreateUserRequest request, UserAccount actor) {
         access.requireRole(actor, "create user accounts", Role.ADMIN);
-        if (users.findByUsername(request.username()).isPresent()) {
-            throw new DuplicateResourceException("A user with username " + request.username() + " already exists");
+        String username = request.username().trim();
+        if (username.isEmpty()) {
+            throw new InvalidOperationException("Username is required");
         }
-        return users.save(new UserAccount(request.username().trim(), passwordEncoder.encode(request.password()),
+        if (users.findByUsername(username).isPresent()) {
+            throw new DuplicateResourceException("A user with username " + username + " already exists");
+        }
+        return users.save(new UserAccount(username, passwordEncoder.encode(request.password()),
                 request.fullName().trim(), request.role()));
     }
 
@@ -50,6 +58,12 @@ public class UserAdminService {
                 .orElseThrow(() -> new ResourceNotFoundException("No user found with username " + username));
         if (target.getUsername().equals(actor.getUsername()) && request.role() != Role.ADMIN) {
             throw new InvalidOperationException("You cannot remove your own ADMIN role");
+        }
+        if (specialists.findByUserAccountUsername(target.getUsername()).isPresent()
+                && request.role() != target.getRole()) {
+            throw new InvalidOperationException(
+                    "Cannot change the role of a user who is linked to a specialist. "
+                            + "Unlink or remove the specialist first, or keep the same role.");
         }
         target.setRole(request.role());
         return users.save(target);
