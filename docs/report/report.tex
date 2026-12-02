@@ -1,0 +1,660 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------------ packages
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{amssymb}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.3cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta,fit,calc}
+\usepackage{pgf-umlsd}
+\usepackage[hidelinks]{hyperref}
+
+% ------------------------------------------------------------------ colours and style
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{rule}{HTML}{9AA9BC}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{todo}{HTML}{B3261E}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy,citecolor=navy}
+
+\titleformat{\section}{\Large\sffamily\bfseries\color{navy}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{navy}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\sffamily\bfseries}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.6ex plus .4ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1.3ex plus .3ex}{0.5ex}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily Medical Center Management System}
+\fancyhead[R]{\small\sffamily Final Project Report}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
+\captionsetup{font=small,labelfont={bf,sf},labelsep=period}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.18}
+
+\lstdefinestyle{java}{language=Java,basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},
+  keywordstyle=\color{navy}\bfseries,commentstyle=\color{gray}\itshape,stringstyle=\color{teal!70!black},
+  frame=single,rulecolor=\color{rule},framesep=4pt,xleftmargin=4pt,xrightmargin=4pt,
+  showstringspaces=false,columns=fullflexible,keepspaces=true,
+  literate={€}{{\texteuro}}1}
+\lstdefinestyle{plain}{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},frame=single,
+  rulecolor=\color{rule},framesep=4pt,xleftmargin=4pt,xrightmargin=4pt,columns=fullflexible,keepspaces=true}
+
+\newcommand{\eur}{\texteuro}
+\newcommand{\tn}[2]{\texttt{\scriptsize #1\_\allowbreak #2}}
+\newcommand{\actor}[3]{%
+    \begin{scope}[shift={(#1)}]
+      \draw[thick] (0,0.55) circle (0.13); \draw[thick] (0,0.42)--(0,0.05); \draw[thick] (-0.22,0.3)--(0.22,0.3);
+      \draw[thick] (0,0.05)--(-0.16,-0.25); \draw[thick] (0,0.05)--(0.16,-0.25);
+      \node[below, align=center] at (0,-0.27) {#2};
+      \coordinate (#3) at (0,0.2);
+    \end{scope}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\todo}[1]{{\color{todo}\sffamily\bfseries [#1]}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}p{1.4cm}}
+
+% ------------------------------------------------------------------ team data
+\newcommand{\teamname}{Team 7}
+% Line coverage of com.medicalcenter.service from the latest JaCoCo run:
+\newcommand{\covservice}{82.9\,\%}
+\newcommand{\repourl}{\url{https://github.com/viktoriiastepp/medical-center-system}}
+
+\begin{document}
+
+% ================================================================== title page
+\begin{titlepage}
+\centering
+\vspace*{2.5cm}
+{\sffamily\large\color{navy} Computer Programming II \textbullet{} Final Project\par}
+\vspace{1.2cm}
+{\sffamily\bfseries\Huge\color{navy} Medical Center\\[4pt] Management System\par}
+\vspace{0.6cm}
+{\sffamily\Large Project Report\par}
+\vspace{0.4cm}
+{\color{rule}\rule{0.55\textwidth}{0.8pt}\par}
+\vspace{0.4cm}
+{\large Spring Boot 3 \textbullet{} Java 21 \textbullet{} REST API \textbullet{} JPA / H2\par}
+\vfill
+\begin{tabular}{rl}
+\sffamily\bfseries Team & \teamname\\[2pt]
+\sffamily\bfseries Members & Alejandro Zapata\\
+ & Viktoriia Stepanenko\\
+ & Kohana Rakipi\\
+ & Alesia Dako\\[2pt]
+\sffamily\bfseries Repository & \repourl\\[2pt]
+\sffamily\bfseries Date & 4 December 2026
+\end{tabular}
+\vspace{2cm}
+\end{titlepage}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+\thispagestyle{fancy}
+\newpage
+
+% ================================================================== 1 Introduction
+\section{Introduction}
+
+\subsection{Purpose}
+This report documents the design, implementation and quality assurance of the \emph{Medical Center Management System}, the main case of the final project. It follows the structure of a Software Requirements Specification (SRS) for the requirements part, then describes the object-oriented design, the data model, the key design decisions, the testing strategy and our use of AI tools.
+
+\subsection{Product scope}
+The system supports a private medical center offering several services, initially \textbf{dentistry} and \textbf{podiatry}. Several specialists can treat the same patient at the same time. Each specialist keeps clinical records in the format of their own specialty, while the administration manages appointments, budgets and specialist payments. The system:
+\begin{itemize}
+  \item registers patients and keeps a shared patient record that only one user can edit at a time;
+  \item schedules appointments, rejects double-booking of a specialist, and sends (mock) reminders;
+  \item stores specialty-specific clinical cases with estimated and actual costs;
+  \item keeps budget, invoices and payments as separate concepts and reports the outstanding balance;
+  \item calculates specialist payments with a configurable rule, only for completed and approved cases;
+  \item records an audit trail of every change to costs, budgets, approvals and payment rules.
+\end{itemize}
+It is delivered as a Spring Boot REST API with an in-memory H2 database, documented and demonstrated through Swagger UI.
+
+\subsection{State of the art}
+Commercial and open-source software already covers parts of this problem. Electronic health record and practice-management suites such as \emph{OpenEMR} (open source) combine scheduling, clinical charting and billing for general practices. Specialty products such as \emph{Dentrix} focus on dental practices, with dental charts and treatment plans. Online booking platforms such as \emph{Doctoralia} handle patient-facing appointment scheduling but not clinical records or specialist pay. Our system is deliberately smaller: it targets a multi-specialty center where specialty-specific records, a shared patient record with an edit lock, and a transparent specialist payment calculation need to live in one place.
+
+\subsection{Definitions}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Term} & \textbf{Meaning}\\\midrule
+Case & One course of treatment for one patient, in one specialty, with one responsible specialist (e.g.\ DEN-001).\\
+Estimated / actual cost & The cost proposed before treatment / the cost recorded after treatment.\\
+Budget & The amount the patient has allocated for treatment. It is not money received.\\
+Invoice / payment & What the patient is charged for a case / money actually received from the patient.\\
+Outstanding balance & Total invoiced minus total paid.\\
+Payout & What the center owes a specialist for an eligible (completed and approved) case.\\
+Record lock & Exclusive edit access to a patient record, with a timeout.\\
+\bottomrule
+\end{tabularx}
+
+% ================================================================== 2 Overall description
+\section{Overall Description}
+
+\subsection{Product perspective}
+The product is a self-contained back-end application. Clients (Swagger UI, Postman or a future front end) call a REST API over HTTP using JSON. The application follows a layered architecture (Figure~\ref{fig:arch}): thin controllers, services that hold every business rule, Spring Data JPA repositories, and an H2 database. A mock notification service represents the external e-mail/SMS system.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\small, box/.style={draw=navy, rounded corners=3pt, fill=navy!6, minimum height=1.0cm, minimum width=2.2cm, align=center}, side/.style={draw=rule, rounded corners=3pt, fill=gray!6, align=center, font=\sffamily\scriptsize, minimum width=2.2cm}, >=Stealth]
+  \node[box] (client) {Client\\[-2pt]\scriptsize Swagger UI / Postman};
+  \node[box, right=0.55cm of client] (sec) {Security\\[-2pt]\scriptsize HTTP Basic, BCrypt};
+  \node[box, right=0.55cm of sec] (ctrl) {Controller\\[-2pt]\scriptsize thin, DTOs only};
+  \node[box, right=0.55cm of ctrl, fill=navy!14, very thick] (svc) {Service\\[-2pt]\scriptsize all business rules};
+  \node[box, right=0.55cm of svc] (repo) {Repository\\[-2pt]\scriptsize Spring Data JPA};
+  \node[box, below=0.9cm of repo] (db) {H2 database\\[-2pt]\scriptsize in memory};
+  \draw[->] (client) -- (sec); \draw[->] (sec) -- (ctrl); \draw[->] (ctrl) -- (svc); \draw[->] (svc) -- (repo); \draw[->] (repo) -- (db);
+  \node[side, below=0.9cm of ctrl] (val) {Bean Validation\\ \code{@Valid} on DTOs};
+  \node[side, below=0.9cm of svc] (notif) {\code{NotificationSender}\\ (mock reminders)};
+  \node[side, below=0.9cm of sec] (gh) {\code{GlobalExceptionHandler}\\ one JSON error body};
+  \draw[->,dashed,rule] (ctrl) -- (val); \draw[->,dashed,rule] (svc) -- (notif); \draw[->,dashed,rule] (ctrl.south west) -- (gh);
+\end{tikzpicture}
+\caption{Layered architecture. Business rules live only in the service layer, so they can be unit tested without a server or database.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Product functions}
+Patient management; appointment scheduling with conflict detection and reminders; dental and podiatry case management; budget, invoice and payment tracking; configurable specialist payment calculation; patient record locking; audit logging; role-based login; user-account and specialist management; an administration dashboard.
+
+\subsection{Users and roles}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Role} & \textbf{Main responsibilities and permissions}\\\midrule
+Receptionist & Registers, searches and updates patients; books, reschedules and cancels appointments; sends reminders; records patient payments; maintains specialists and departments; cannot read clinical notes.\\
+Dentist & Creates and edits \emph{own} dental cases: diagnosis, affected teeth, treatment plan, estimated and actual cost.\\
+Podiatrist & Creates and edits \emph{own} podiatry cases: foot assessment, gait, skin and nails, treatment plan, costs.\\
+Finance / Accountant & Sets budgets, approves or rejects completed cases, issues invoices, records payments, configures the payment rule, calculates specialist payouts, reads the audit log.\\
+System administrator & Creates user accounts and changes roles; configures the payment rule; views the dashboard and the audit log; can register patients, book appointments and maintain specialists; cannot read clinical notes.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Constraints and assumptions}
+Java 21, Maven and Spring Boot 3.5; H2 in-memory database so the JAR runs with no setup; all sample data is invented; reminders are simulated (logged), no real e-mail is sent; money is always \code{BigDecimal} with two decimals.
+
+% ================================================================== 3 Requirements
+\section{Specific Requirements}
+
+\subsection{Functional requirements}
+\begin{longtable}{@{}p{1.1cm}p{12.7cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement}\\\midrule\endhead
+FR-01 & The system shall register a patient with personal, contact, emergency-contact and medical information, and assign a unique ID of the form PAT-0001.\\
+FR-02 & The system shall search patients by first name, last name or patient ID.\\
+FR-03 & The system shall show and update a patient's details; an update requires holding the patient's edit lock.\\
+FR-04 & The system shall reject a patient whose e-mail is already registered.\\
+FR-05 & The system shall create an appointment for a patient with one specialist, a start time, duration, type and status.\\
+FR-06 & The system shall support the statuses \emph{pending, confirmed, completed, cancelled} and \emph{missed}; completed, cancelled and missed are final.\\
+FR-07 & The system shall reschedule and cancel appointments that are not in a final status.\\
+FR-08 & The system shall reject an appointment that overlaps another pending or confirmed appointment of the same specialist; back-to-back slots are allowed.\\
+FR-09 & The system shall send a (mock) reminder for an active appointment on request, and automatically every hour for appointments in the next 24 hours, and log each reminder.\\
+FR-10 & A dentist shall create a dental case with dental-specific fields (affected teeth, X-ray).\\
+FR-11 & A podiatrist shall create a podiatry case with podiatry-specific fields (affected area, gait, skin and nails).\\
+FR-12 & A patient shall be able to have several cases, each with exactly one specialty and one responsible specialist.\\
+FR-13 & Only the responsible specialist, with the role matching the case's specialty, shall edit a case.\\
+FR-14 & Clinical notes shall be hidden from receptionists, finance staff and administrators.\\
+FR-15 & The system shall record the estimated and the actual cost of each case and report their difference.\\
+FR-16 & Finance or an administrator shall set a patient's budget.\\
+FR-17 & The system shall reject an estimate that exceeds the patient's remaining budget, and warn when actual costs exceed the budget.\\
+FR-18 & Finance shall approve or reject a completed case.\\
+FR-19 & Finance shall issue one invoice per case for its actual cost.\\
+FR-20 & Finance or reception shall record patient payments; a payment above the outstanding balance shall be rejected.\\
+FR-21 & The system shall produce a financial summary per patient: budget, estimated and actual costs, remaining budget, invoiced, paid and outstanding balance.\\
+FR-22 & Finance or an administrator shall configure the specialist payment rule (percentage of actual cost, or fixed fee per case).\\
+FR-23 & The system shall calculate specialist payouts only for cases that are completed \emph{and} approved, once per case, and mark them as paid.\\
+FR-24 & Only one user shall edit a patient record at a time; the lock shall expire after 15 minutes; others may view the record read-only.\\
+FR-25 & The system shall record who changed which cost, budget, approval, payment or payment rule, the old and new value, and when.\\
+FR-26 & Users shall log in with a username and password and act only within their role.\\
+FR-27 & An administration dashboard shall show registered patients, today's appointments, active cases and outstanding payments.\\
+FR-28 & An administrator shall create user accounts (password stored as a BCrypt hash) and change roles; a role change is refused for a user linked to a specialist, and an administrator cannot remove their own admin role.\\
+FR-29 & Reception or an administrator shall list departments (specialties) and create or rename specialists linked to a login with the matching role; specialty or login changes are refused once the specialist has cases or appointments.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Non-functional requirements}
+\begin{longtable}{@{}p{1.5cm}p{2.5cm}p{9.9cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Category} & \textbf{Requirement}\\\midrule\endhead
+NFR-01 & Security & Passwords shall be stored only as BCrypt hashes; no secrets in source classes.\\
+NFR-02 & Security & Access rules shall be enforced in the service layer, not only in the API.\\
+NFR-03 & Security & Error responses shall never expose stack traces, SQL or internal paths.\\
+NFR-04 & Security & Database access shall use JPA repositories only; no SQL built by concatenating strings.\\
+NFR-05 & Reliability & Two simultaneous attempts to lock the same record, or to take over the same expired lock, shall never both succeed.\\
+NFR-06 & Data integrity & Monetary values shall use \code{BigDecimal} with two decimals, rounded half-up.\\
+NFR-07 & Usability & Every error shall return the same JSON structure, naming the invalid fields for validation errors.\\
+NFR-08 & Maintainability & The code shall follow a layered package structure; controllers shall contain no business rules.\\
+NFR-09 & Extensibility & A new specialty or payment rule shall be added with a new class, without changing existing classes.\\
+NFR-10 & Testability & At least 25 unit tests on the service layer and at least 70\,\% line coverage on the service package (achieved: 88 unit tests, \covservice\ coverage).\\
+NFR-11 & Portability & The application shall run with \code{java -jar} on any machine with Java 21, with no database setup.\\
+NFR-12 & Performance & Typical requests on the sample data shall complete in under one second on a standard laptop.\\
+NFR-13 & Documentation & The API shall be self-documented through OpenAPI / Swagger UI.\\
+NFR-14 & Privacy & Only invented sample data shall be used, in code, tests and documentation.\\
+\bottomrule
+\end{longtable}
+
+\subsection{User stories}
+\begin{itemize}
+  \item As a \textbf{receptionist}, I want to register a patient and get an ID automatically, so that the patient can be found quickly later.
+  \item As a \textbf{receptionist}, I want the system to refuse an overlapping booking, so that a specialist is never double-booked.
+  \item As a \textbf{receptionist}, I want reminders to be sent 24 hours before an appointment, so that fewer patients miss their visit.
+  \item As a \textbf{dentist}, I want to record affected teeth and an X-ray flag in a dental case, so that the record fits my specialty.
+  \item As a \textbf{podiatrist}, I want to be warned that a record is being edited by a colleague, so that we never overwrite each other's work.
+  \item As a \textbf{finance officer}, I want to see budget, charges, payments and balance per patient, so that I can follow up unpaid amounts.
+  \item As a \textbf{finance officer}, I want specialist payments to be calculated only for completed and approved cases, so that we never pay for unfinished work.
+  \item As an \textbf{administrator}, I want an audit trail of cost and approval changes, so that every financial decision is traceable.
+\end{itemize}
+
+\subsection{External interface requirements}
+\textbf{User interface.} The system exposes a REST API. Swagger UI (\code{/swagger-ui.html}) serves as the graphical interface for exploring and demonstrating every endpoint; it supports logging in with the \emph{Authorize} button.
+
+\textbf{External systems.} Reminders are sent through the \code{NotificationSender} interface. The delivered implementation is a mock that writes to the console log and the \code{reminder\_log} table; a real e-mail or SMS provider would be a new implementation of the same interface.
+
+\textbf{Communication interfaces.} HTTP on port 8080; JSON request and response bodies; HTTP Basic authentication; standard status codes (200, 201, 204, 400, 401, 403, 404, 405, 409, 422, 500).
+
+% ================================================================== 4 Use cases
+\section{Use Cases}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth,
+  uc/.style={ellipse, draw=navy, fill=navy!5, minimum width=3.0cm, minimum height=0.75cm, align=center, inner sep=1pt},
+  rel/.style={->, dashed, rule!70!black}]
+  % system boundary
+  \draw[rule, rounded corners=6pt] (-3.6,-5.9) rectangle (3.9,5.0);
+  \node[anchor=north west, font=\sffamily\small\bfseries, text=navy] at (-3.5,4.95) {Medical Center Management System};
+  % use cases
+  \node[uc] (reg)  at (-1.85,3.95) {Register / search /\\update patient};
+  \node[uc] (appt) at (-1.85,2.75) {Manage\\appointments};
+  \node[uc] (conf) at (1.95,3.35) {Check schedule\\conflict};
+  \node[uc] (rem)  at (1.95,2.25) {Send reminder};
+  \node[uc] (lock) at (1.95,1.05) {Acquire record\\lock};
+  \node[uc] (case) at (-1.85,0.75) {Create / edit\\clinical case};
+  \node[uc] (cost) at (-1.85,-0.5) {Record\\case costs};
+  \node[uc] (warn) at (1.95,-0.35) {Budget\\warning};
+  \node[uc] (rev)  at (-1.85,-1.75) {Review / approve\\case};
+  \node[uc] (pay)  at (1.95,-1.6) {Invoice and\\record payment};
+  \node[uc] (rule) at (-1.85,-3.0) {Configure\\payment rule};
+  \node[uc] (out)  at (1.95,-2.85) {Calculate\\specialist payouts};
+  \node[uc] (aud)  at (-1.85,-4.25) {View audit log};
+  \node[uc] (dash) at (1.95,-4.1) {View dashboard};
+  \node[uc] (login) at (-1.85,-5.3) {Log in};
+  \node[uc] (users) at (1.95,-5.3) {Manage user accounts\\and specialists};
+  % include / extend
+  \draw[rel] (appt) -- node[above, sloped, font=\sffamily\tiny] {«include»} (conf);
+  \draw[rel] (rem) -- node[above, sloped, font=\sffamily\tiny] {«extend»} (appt);
+  \draw[rel] (reg.east) to[out=0,in=150] node[above, sloped, pos=0.6, font=\sffamily\tiny] {«include»} (lock);
+  \draw[rel] (case) -- node[above, sloped, font=\sffamily\tiny] {«include»} (lock);
+  \draw[rel] (warn) -- node[above, sloped, font=\sffamily\tiny] {«extend»} (cost);
+  % actors
+  \actor{-5.6,3.2}{Receptionist}{rec}
+  \actor{-5.6,0.0}{Specialist}{spe}
+  \actor{-6.5,-2.3}{Dentist}{den}
+  \actor{-4.7,-2.3}{Podiatrist}{pod}
+  \actor{6.0,-1.2}{Finance}{fin}
+  \actor{6.0,-4.0}{Administrator}{adm}
+  \actor{6.0,2.3}{Notification\\service (mock)}{ext}
+  \draw[-{Triangle[open]}] (den) -- (-5.6,-0.45);
+  \draw[-{Triangle[open]}] (pod) -- (-5.6,-0.45);
+  \draw (rec) -- (reg.west); \draw (rec) -- (appt.west);
+  \draw (spe) -- (case.west); \draw (spe) -- (cost.west);
+  \draw (fin) -- (rev.east); \draw (fin) -- (pay.east); \draw (fin) -- (rule.east); \draw (fin) -- (out.east); \draw (fin) -- (aud.east);
+  \draw (adm) -- (dash.east); \draw (adm) -- (aud.east); \draw (adm) -- (users.east);
+  \draw (ext) -- (rem.east);
+\end{tikzpicture}
+\caption{Use-case diagram. Every actor also uses \emph{Log in}; those links are omitted for readability. Dentist and Podiatrist specialise the Specialist actor.}
+\label{fig:usecase}
+\end{figure}
+
+\begin{tabularx}{\textwidth}{@{}p{1.1cm}p{3.3cm}p{2.1cm}L@{}}
+\toprule
+\textbf{ID} & \textbf{Use case} & \textbf{Actor} & \textbf{Main flow / alternatives}\\\midrule
+UC-01 & Register patient & Receptionist & Enter form (Appendix A) $\rightarrow$ validated $\rightarrow$ PAT-xxxx assigned. \emph{Alt:} invalid fields (400); duplicate e-mail (409).\\
+UC-02 & Book appointment & Receptionist & Choose patient, specialist, time $\rightarrow$ «include» conflict check $\rightarrow$ saved. \emph{Alt:} overlap (409).\\
+UC-03 & Edit clinical case & Dentist, Podiatrist & «include» acquire lock $\rightarrow$ create or edit own case. \emph{Alt:} locked by another user (409); wrong specialty or not responsible (403).\\
+UC-04 & Record costs & Specialist & Enter actual cost $\rightarrow$ status \emph{in treatment}. «extend» budget warning when over budget.\\
+UC-05 & Review case & Finance & Completed case $\rightarrow$ approve or reject $\rightarrow$ audit entry.\\
+UC-06 & Calculate payouts & Finance & Apply active rule to every completed and approved case without a payout.\\
+UC-07 & Manage accounts & Administrator & Create a login with a role; change a role. \emph{Alt:} duplicate username (409); user linked to a specialist (422).\\
+\bottomrule
+\end{tabularx}
+
+The end-to-end workflow of Appendix~I is shown as an activity diagram in Figure~\ref{fig:activity}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.56\textheight]{figures/activity.pdf}
+\caption{Activity diagram of the main workflow, including the three handled error paths.}
+\label{fig:activity}
+\end{figure}
+
+% ================================================================== 5 Design
+\section{Object-Oriented Design}
+
+\subsection{Packages}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Package} & \textbf{Contents}\\\midrule
+\code{controller} & REST endpoints. They validate input with \code{@Valid}, get the logged-in user and call one service method. No business rules.\\
+\code{service} & Every business rule: conflicts, budgets, payments, locking and access control.\\
+\code{service.payment} & \code{PaymentRule} strategy and its implementations.\\
+\code{service.notification} & \code{NotificationSender} interface and the mock sender.\\
+\code{repository} & Spring Data JPA repositories; queries are derived from method names.\\
+\code{model} & JPA entities and enums.\\
+\code{dto} & Request and response records with Bean Validation constraints.\\
+\code{exception} & Exception hierarchy, \code{ErrorResponse} and \code{GlobalExceptionHandler}.\\
+\code{security}, \code{config} & Login, BCrypt, current user; clock, Swagger and sample data.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{UML class diagrams}
+Figure~\ref{fig:class-domain} shows the domain model and Figure~\ref{fig:class-services} the main services and the two strategy interfaces. Clinical, financial and locking classes are coloured blue, beige and green respectively.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/class_domain.pdf}
+\caption{Domain model. \code{ClinicalRecord} is abstract; \code{DentalRecord} and \code{PodiatryRecord} specialise it. A case owns its clinical record (composition).}
+\label{fig:class-domain}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/class_services.pdf}
+\caption{Service layer and strategy interfaces. Dashed arrows with open heads are interface realisations.}
+\label{fig:class-services}
+\end{figure}
+
+\subsection{OOP concepts}
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}L@{}}
+\toprule
+\textbf{Concept} & \textbf{Where and why}\\\midrule
+Encapsulation & All entity fields are private; entities expose behaviour (\code{Appointment.overlaps}, \code{MedicalCase.isEligibleForPayment}, \code{RecordLock.isExpired}) instead of raw state. No-argument constructors are \code{protected}, for JPA only.\\
+Inheritance, abstract class & \code{ClinicalRecord} is abstract with abstract \code{getSpecialty()} and \code{summary()}; \code{DentalRecord} and \code{PodiatryRecord} add their own fields. A new specialty is a new subclass plus an enum value.\\
+Interfaces, polymorphism & \code{PaymentRule} (\code{PercentageRule}, \code{FixedFeeRule}) and \code{NotificationSender} (\code{LoggingNotificationSender}). Services depend only on the interfaces.\\
+Enums & \code{Role}, \code{SpecialtyType}, \code{AppointmentStatus}, \code{CaseStatus}, \code{ApprovalStatus}, \code{PaymentStatus}, \code{PaymentRuleType}. Enums carry behaviour: \code{AppointmentStatus.isFinal()}, \code{SpecialtyType.getCasePrefix()}.\\
+Collections, generics & \code{List<MedicalCase>}, \code{Optional<Patient>}, \code{Map<String,String>} for field errors, typed repositories \code{JpaRepository<Patient, Long>}.\\
+Streams & Summing costs and payments, filtering overlapping appointments, selecting eligible cases.\\
+Access modifiers & Package-private helpers (\code{checkConflict}, \code{nextCode}) are testable but not public API.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Design patterns}
+\begin{itemize}
+  \item \textbf{Strategy} -- \code{PaymentRule} and \code{NotificationSender}; the active payment rule is stored in \code{PaymentRuleConfig} and built by the factory method \code{PaymentRules.of(type, value)}.
+  \item \textbf{Template / inheritance} -- the \code{ClinicalRecord} hierarchy.
+  \item \textbf{Repository} -- Spring Data JPA repositories.
+  \item \textbf{Data Transfer Object} -- requests and responses are Java records, never entities.
+  \item \textbf{Dependency injection} -- constructor injection everywhere, which also makes services easy to test with Mockito.
+\end{itemize}
+
+% ================================================================== 6 Data model
+\section{Data Model}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/er.pdf}
+\caption{Entity-relationship diagram (crow's-foot notation). The standalone tables \code{audit\_entry}, \code{reminder\_log} and \code{payment\_rule\_config} have no foreign keys and are omitted.}
+\label{fig:er}
+\end{figure}
+
+Schema notes:
+\begin{itemize}
+  \item \textbf{Inheritance} uses the JOINED strategy: \code{clinical\_record} holds the common fields and \code{dental\_record} / \code{podiatry\_record} share its primary key.
+  \item \textbf{Unique constraints} enforce business rules in the database too: \code{patient.code}, \code{patient.email}, \code{budget.patient\_id} (one budget per patient), \code{specialist\_payout.medical\_case\_id} (paid once per case) and \code{record\_lock.patient\_id} (at most one lock per patient).
+  \item \textbf{Money} columns are \code{DECIMAL(12,2)}; enums are stored as strings, so the data stays readable.
+  \item \textbf{Optimistic locking}: \code{patient.version} and \code{medical\_case.version} are \code{@Version} columns.
+\end{itemize}
+
+% ================================================================== 7 Key design decisions
+\section{Key Design Decisions}
+
+\subsection{Record locking}
+We combined both accepted approaches. A \code{RecordLock} row (patient, user, start, expiry) is checked and created inside a \code{@Transactional} service method, with a 15-minute timeout so an abandoned lock never blocks a record forever. The unique constraint on \code{record\_lock.patient\_id} guarantees that two requests arriving at exactly the same moment cannot both create a lock: the second insert fails and is turned into a \code{RecordLockedException} (409). The \code{RecordLock} itself carries a \code{@Version} column, so if two users try to take over the same \emph{expired} lock at the same moment, only the first update succeeds and the second receives 409. As a second safety net, \code{@Version} on \code{Patient} and \code{MedicalCase} makes a concurrent save fail instead of silently overwriting. Every edit of a patient or a case calls \code{assertHeldBy(patientId, user)} first.
+
+\textbf{Read-only policy.} Other users \emph{may} view a locked record. A receptionist often needs a phone number while a dentist is editing, and reading cannot corrupt data. The response tells them who holds the lock and until when, e.g.\ \emph{``being edited by dr.brown until 10:45''}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{sequencediagram}
+\newthread{b}{:dr.brown}
+\newinst[1.0]{w}{:dr.wilson}
+\newinst[1.2]{c}{:LockController}
+\newinst[1.2]{s}{:RecordLockService}
+\newinst[1.2]{r}{:LockRepository}
+\begin{call}{b}{POST /lock (PAT-0001)}{c}{200 OK, until 10:45}
+  \begin{call}{c}{acquire(1, brown)}{s}{lock}
+    \begin{call}{s}{findByPatientId(1)}{r}{empty}\end{call}
+    \begin{call}{s}{saveAndFlush(lock)}{r}{saved}\end{call}
+  \end{call}
+\end{call}
+\postlevel
+\begin{call}{w}{POST /lock (PAT-0001)}{c}{409 Conflict}
+  \begin{call}{c}{acquire(1, wilson)}{s}{RecordLockedException}
+    \begin{call}{s}{findByPatientId(1)}{r}{lock(brown, 10:45)}\end{call}
+  \end{call}
+\end{call}
+\end{sequencediagram}}
+\caption{Sequence diagram: Dr.~Brown acquires the lock on PAT-0001; Dr.~Wilson's request is refused with 409. Dr.~Wilson can still read the record.}
+\label{fig:seq}
+\end{figure}
+
+\subsection{Money: budget, invoice and payment}
+Budget, invoice and payment are separate classes because they answer different questions. We model the budget \emph{per patient} (Appendix~E), not as a separate approved budget per case: all of a patient's cases share one pool, and a new estimate must fit what remains. A patient with no budget set is not limited until finance sets one. Using the John Smith sample data (Appendix E of the brief):
+
+\begin{center}
+\begin{tabular}{@{}lrr@{\hspace{1.5cm}}lr@{}}
+\toprule
+\textbf{Case} & \textbf{Estimated} & \textbf{Actual} & \textbf{Item} & \textbf{Amount}\\\midrule
+DEN-001 & 200.00 & 180.00 & Budget & 500.00\\
+POD-001 & 140.00 & 120.00 & Remaining budget = 500 $-$ 300 & 200.00\\
+\textbf{Total} & \textbf{340.00} & \textbf{300.00} & Paid & 250.00\\
+ & & & Outstanding = 300 $-$ 250 & 50.00\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A new \emph{estimate} that would exceed the remaining budget is rejected (\code{BudgetExceededException}, 422), because it is a proposal that needs a decision first. An \emph{actual} cost over budget is accepted, because the treatment has already happened, but the response carries a warning.
+
+\textbf{No file uploads.} Dental and podiatry records use structured fields and an \code{xrayTaken} flag rather than image attachments. Uploads are optional in the brief; we skipped them to avoid the extra security surface (allowed types, size limits, safe storage names) within the project timeframe.
+
+\subsection{Specialist payments}
+The active rule is configurable by finance or an administrator. \code{PercentageRule} accepts 0--100\,\%; \code{FixedFeeRule} rejects negative fees and never pays more than the case earned. Invalid rules raise \code{InvalidPaymentRuleException} (400) before anything is saved. A payout is created only if \code{status = COMPLETED} \emph{and} \code{approval = APPROVED}; otherwise \code{CaseNotEligibleException} (422). With the default 60\,\% rule: DEN-001 pays \eur108.00, POD-001 pays \eur72.00, total \eur180.00 (Appendix F).
+
+\subsection{Access control}
+\begin{tabularx}{\textwidth}{@{}LCCCCC@{}}
+\toprule
+\textbf{Action} & \textbf{Recep.} & \textbf{Dentist} & \textbf{Podiat.} & \textbf{Finance} & \textbf{Admin}\\\midrule
+Register patient, book appointment & \checkmark & & & & \checkmark\\
+Edit own dental case & & \checkmark & & & \\
+Edit own podiatry case & & & \checkmark & & \\
+Read clinical notes & & \checkmark & \checkmark & & \\
+Approve case, issue invoice, calculate payouts & & & & \checkmark & \\
+Record patient payment & \checkmark & & & \checkmark & \\
+Configure payment rule, view audit log & & & & \checkmark & \checkmark\\
+Maintain specialists and departments & \checkmark & & & & \checkmark\\
+Create user accounts, change roles & & & & & \checkmark\\
+\bottomrule
+\end{tabularx}
+
+All checks are in \code{AccessControlService} and are called by the services, so they hold however a service is invoked. Unit tests prove that a podiatrist cannot edit a dental case and that a receptionist cannot see clinical notes.
+
+\subsection{Appointment conflicts}
+Two appointments of the same specialist clash when one starts before the other ends (\code{start1 < end2} and \code{start2 < end1}). Only pending and confirmed appointments block time; a rescheduled appointment ignores itself. Back-to-back slots (10:00--10:45 and 10:45--11:30) are allowed.
+
+\subsection{Exception handling and validation}
+All business exceptions extend the abstract \code{MedicalCenterException}, which carries its HTTP status (Figure~\ref{fig:exc}). Services throw them and never return \code{null} or magic values. A single \code{@RestControllerAdvice} turns every exception into the same body; validation errors list each invalid field; unsupported HTTP methods return 405 with the same body; unexpected exceptions are logged with \code{log.error} and the user receives a generic message. \code{server.error.include-stacktrace=never} is set as an extra safeguard.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/exceptions.pdf}
+\caption{Exception hierarchy with HTTP status codes.}
+\label{fig:exc}
+\end{figure}
+
+\needspace{9\baselineskip}
+\begin{lstlisting}[style=plain]
+{
+  "timestamp": "2026-12-01T10:32:11",
+  "status": 409,
+  "error": "Conflict",
+  "message": "This patient's record is currently being edited by dr.brown until 10:45. ...",
+  "path": "/api/patients/PAT-0001/lock"
+}
+\end{lstlisting}
+
+\subsection{Security checklist}
+\begin{tabularx}{\textwidth}{@{}p{5.2cm}L@{}}
+\toprule
+\textbf{Check from the guidelines} & \textbf{How it is met}\\\midrule
+No secrets in code & The demo password is read from \code{app.demo-password} and can be overridden by the \code{DEMO\_PASSWORD} environment variable.\\
+Passwords hashed & BCrypt via \code{BCryptPasswordEncoder}.\\
+No SQL string concatenation & Only Spring Data repositories with derived queries.\\
+Input validated with \code{@Valid} & Every request DTO carries Bean Validation constraints.\\
+Access rules in service layer & \code{AccessControlService}, covered by unit and integration tests.\\
+Lock works under pressure & Unique constraint, transaction and \code{@Version}; proven by two two-thread integration tests (new lock and expired-lock takeover).\\
+Error responses leak nothing & Central handler plus \code{include-stacktrace=never}.\\
+Fake data only & All sample data is invented (John Smith, Mary Jones, Peter White).\\
+\bottomrule
+\end{tabularx}
+
+% ================================================================== 8 Testing
+\section{Testing Summary}
+
+\subsection{Strategy}
+Unit tests target the service layer, where the business rules live. They use JUnit~5 and Mockito (\code{@Mock} repositories, real \code{AccessControlService}), follow Arrange--Act--Assert, use behaviour-describing names, and use \code{assertThrows} for every error case. A fixed \code{Clock} (30 November 2026, 10:00) makes lock expiry and reminders deterministic. Shared fixtures in \code{TestData} reproduce the John Smith scenario with the exact amounts from Appendices E and F.
+
+\subsection{Results}
+\begin{small}
+\begin{tabularx}{\textwidth}{@{}p{5.6cm}Lr@{}}
+\toprule
+\textbf{Test class} & \textbf{Area} & \textbf{Tests}\\\midrule
+\code{PatientServiceTest} & Registration, IDs, duplicates, search, lock on update & 7\\
+\code{AppointmentServiceTest} & Conflicts, back-to-back, cancelled, past dates, reminders & 12\\
+\code{LoggingNotification\-SenderTest} & Mock reminder written to log table & 1\\
+\code{CaseServiceTest} & Dental fields, role and ownership rules, approval, costs & 14\\
+\code{BudgetServiceTest} & Appendix E figures, budget checks, payments, invoices & 11\\
+\code{SpecialistPaymentServiceTest} & Percentage and fixed fee, eligibility, invalid rules & 14\\
+\code{RecordLockServiceTest} & Locked, released, expired, renewed, both race conditions & 11\\
+\code{UserAdminServiceTest} & Create accounts, trimmed duplicates, role-change guards & 7\\
+\code{SpecialistAdminServiceTest} & Role must match specialty, rename vs.\ specialty change, departments & 8\\
+\code{AuditServiceTest}, \code{DashboardServiceTest} & Audit entry content, dashboard figures and access & 3\\\midrule
+\textbf{Unit tests} & & \textbf{88}\\
+\code{ApiIntegrationTest} (bonus) & 401/404/400/403/405 bodies, hidden notes, \eur200/\eur50/\eur180, admin-only user list & 10\\
+\code{RecordLockConcurrency\-IntegrationTest} (bonus) & Two threads lock at once, and two threads take over an expired lock: exactly one succeeds each time & 2\\\midrule
+\textbf{Total} & \code{mvn test}: 100 run, 0 failures, 0 errors & \textbf{100}\\
+\bottomrule
+\end{tabularx}
+\end{small}
+
+\textbf{Coverage of the required areas.} Every area named in the brief has at least one normal-case and one error-case test:
+
+\begin{small}
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}LL@{}}
+\toprule
+\textbf{Area} & \textbf{Normal case} & \textbf{Edge or error case}\\\midrule
+Costs and budget & \tn{summary}{matchesAppendixE} & \tn{ensureEstimateFits}{throwsWhenEstimateIsOverRemainingBudget}\\
+Payment rules & \tn{calculatePayment}{appliesPercentageToActualCost} & \tn{calculatePayment}{rejectsCompletedCaseThatIsNotApproved}\\
+Appointment conflicts & \tn{create}{allowsBackToBackSlots} & \tn{create}{rejectsOverlapSameSpecialist}\\
+Record locking & \tn{acquire}{succeedsWhenPreviousLockExpired} & \tn{acquire}{throwsWhenHeldByAnotherUser}\\
+Role-based access & \tn{dentist}{canEditOwnCase} & \tn{podiatrist}{cannotEditDentalCase}\\
+Validation & \tn{recordPayment}{savesValidPaymentAndWritesAudit} & \tn{recordPayment}{rejectsZeroAmount}\\
+\bottomrule
+\end{tabularx}
+\end{small}
+
+\begin{lstlisting}[style=java]
+@Test
+void calculatePayment_appliesPercentageToActualCost() {
+    // Arrange
+    stored(TestData.completedApprovedDental());
+    // Act
+    BigDecimal payment = service.calculatePayment("DEN-001", new PercentageRule(60));
+    // Assert: 60% of €180 is €108
+    assertEquals(new BigDecimal("108.00"), payment);
+}
+\end{lstlisting}
+
+{\sloppy\textbf{Tests that can fail.} The tests detect real defects when the code is broken on purpose. For example, changing the default rate in \code{SpecialistPaymentService} from 60 to 50 makes \tn{generatePayouts}{paysOnlyEligibleCases} fail, because it expects \eur180; in \code{Appointment.overlaps}, changing \code{start.isBefore(...)} to \code{!start.isAfter(...)} makes \tn{create}{allowsBackToBackSlots} fail; giving finance access to clinical notes makes \tn{receptionist}{cannotSeeClinicalNotes} fail.\par}
+
+\subsection{Coverage}
+JaCoCo runs with every \code{mvn test}. Line coverage of the service package is \covservice, above the required 70\,\% (Figure~\ref{fig:jacoco}). The HTML report is included in the submission ZIP, in the folder \code{coverage-report}.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/jacoco100.png}{\includegraphics[width=\textwidth]{figures/jacoco100.png}}{\fbox{\parbox[c][2.5cm][c]{0.9\textwidth}{\centering\todo{New JaCoCo screenshot after the 100-test run: save as figures/jacoco100.png}}}}
+\caption{JaCoCo report after \code{mvn clean test} (100 tests). Line coverage of \code{com.medicalcenter.service}: \textbf{\covservice}. The required minimum is 70\,\%.}
+\label{fig:jacoco}
+\end{figure}
+
+% ================================================================== 9 AI usage
+\needspace{6\baselineskip}
+\section{AI Usage Log}
+Following the course guidelines, we report our use of AI openly. The \textbf{design and the code were written by the team}. We used Claude (Anthropic) as a helper: to explain compiler and runtime errors, to suggest how to format or tidy a method we had already drafted, to review edge cases, and to help structure diagrams and the first draft of this report. We did \emph{not} generate the whole project or whole layers from a single prompt. Every member remains responsible for the code they committed and can explain and change it.
+
+The team designed the packages, entities and rules from the brief; installed and configured the toolchain (Java~21, Maven, Git, VS Code); created and managed the GitHub repository; integrated the work in 24 commits, each member committing their own slice from their own account in dependency order; ran the build and the full test suite before every push; tested every feature manually in Swagger UI, including deliberate error cases; and studied the code each of us owns. After integration, Alejandro reviewed the running system, found three defects and fixed them (an expired-lock takeover race, a demo booking that failed in the afternoon, and unsupported HTTP methods returning 500 instead of 405), and extended the system with user-account and specialist management plus further unit tests. All data given to any tool was invented.
+
+\begin{small}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+\textbf{Where in the code} & \textbf{Tool} & \textbf{What we asked for} & \textbf{What we changed} & \textbf{How we tested it}\\\midrule\endhead
+Patient and appointment services, reminders, project setup & Claude & Clarify Spring Boot / Maven setup; debug overlap and ID-generation mistakes; tidy formatting & Team wrote the services and tests; used AI only for debugging and formatting & 20 unit tests; overlap, back-to-back and reminder checked by hand in Swagger\\
+Clinical records, case service, access control, login & Claude & Explain BCrypt / security config errors; review access-rule edge cases; format classes & Team wrote the model, services and security; adjusted AI suggestions to match our packages and exceptions & 14 unit tests; 403 for a podiatrist and hidden notes for reception checked in Swagger\\
+Budget, payments, payment rules, audit, dashboard & Claude & Debug \code{BigDecimal} / eligibility mistakes; suggest test cases; format & Team wrote the financial services and strategy rules; rejected suggestions that mixed budget with invoice & 28 unit tests; \eur200 / \eur50 / \eur180 checked by hand in Swagger\\
+Record lock, exception handling, sample data, integration tests & Claude & Debug locking races and exception-handler wiring; format & Team wrote the lock and global handler; added the unique-constraint and timeout behaviour ourselves & 11 unit and 12 integration tests, incl.\ two-thread lock tests; 409 and read-only view checked in Swagger\\
+Review fixes: lock race, 405, APT-1007; user and specialist management (Alejandro) & Claude & Help locate the expired-lock race and format new admin services; sanity-check 422 guards & Alejandro implemented \code{@Version} on \code{RecordLock}, the 405 handler, the tomorrow appointment seed, username trim, and the specialty/role guards & New unit and integration tests; all 100 tests pass; retested in Swagger and against the JAR\\
+Diagrams and report & Claude & Help draft diagram layouts and report structure; rephrase awkward sentences & Team supplied the content, numbers and design decisions; corrected AI wording (including this AI log) against the code & Checked against the code, JaCoCo (\covservice\ on services) and the brief\\
+\bottomrule
+\end{longtable}
+\end{small}
+
+% ================================================================== 10 Contribution
+\needspace{14\baselineskip}
+\section{Team Contribution}
+Each member owns one vertical slice, from entities to tests, and committed it under their own account (24 commits in total, see the Git history).
+
+\begin{small}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\centering\arraybackslash}p{1.5cm}LL@{}}
+\toprule
+\textbf{Member} & \textbf{Commits} & \textbf{Code} & \textbf{Report and presentation}\\\midrule
+Alejandro Zapata & 7 & Project setup, patients, appointments, conflict check, reminders, patient and appointment endpoints; review fixes, user and specialist management & Use cases, demo video\\
+Viktoriia Stepanenko & 7 & Roles and users, clinical record hierarchy, cases, access control, login and security, case endpoints, final build name & Requirements, class diagram, user guide, repository owner\\
+Kohana Rakipi & 4 & Budget, invoice, payment, payment rules, specialist payouts, audit, dashboard, finance endpoints & ER diagram and schema, AI usage log\\
+Alesia Dako & 6 & Exceptions and error handling, record lock, sample data, Swagger, integration tests, README & Design decisions, testing summary, report assembly, JAR\\
+\bottomrule
+\end{tabularx}
+\end{small}
+
+% ================================================================== appendices
+\appendix
+\needspace{10\baselineskip}
+\section{Running the Application}
+The full list of endpoints, with request and response examples, is available in Swagger UI.
+
+\begin{lstlisting}[style=plain]
+java -jar Team7_MedicalCenter.jar          # Java 21, no database setup
+open http://localhost:8080/swagger-ui.html    # click Authorize, password demo123
+users: reception, dr.brown, dr.wilson, finance, admin
+mvn test                                      # 100 tests; coverage in target/site/jacoco
+\end{lstlisting}
+
+\end{document}

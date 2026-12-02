@@ -1,0 +1,51 @@
+digraph G {
+  graph [rankdir=LR, splines=true, nodesep=0.35, ranksep=0.55, fontname="Helvetica", pad=0.2];
+  node  [shape=plain, fontname="Helvetica", fontsize=9];
+  edge  [fontname="Helvetica", fontsize=8, color="#333333"];
+
+  PaymentRule [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F4F7FB">
+    <tr><td bgcolor="#DCE6F2"><i>«interface»</i><br/><b>PaymentRule</b></td></tr>
+    <tr><td align="left" balign="left">+ calculate(eligible: BigDecimal): BigDecimal<br/>+ describe(): String</td></tr></table>>];
+  PercentageRule [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F4F7FB">
+    <tr><td bgcolor="#DCE6F2"><b>PercentageRule</b></td></tr>
+    <tr><td align="left" balign="left">- percent: BigDecimal  {0..100}</td></tr></table>>];
+  FixedFeeRule [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F4F7FB">
+    <tr><td bgcolor="#DCE6F2"><b>FixedFeeRule</b></td></tr>
+    <tr><td align="left" balign="left">- fee: BigDecimal  {&ge; 0}</td></tr></table>>];
+
+  Notif [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F4F7FB">
+    <tr><td bgcolor="#DCE6F2"><i>«interface»</i><br/><b>NotificationSender</b></td></tr>
+    <tr><td align="left" balign="left">+ send(a: Appointment, msg: String)<br/>+ channel(): String</td></tr></table>>];
+  LogNotif [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F4F7FB">
+    <tr><td bgcolor="#DCE6F2"><b>LoggingNotificationSender</b></td></tr>
+    <tr><td align="left" balign="left">logs to console + reminder_log</td></tr></table>>];
+
+  SPS [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF6F0">
+    <tr><td bgcolor="#D5EAD9"><b>SpecialistPaymentService</b></td></tr>
+    <tr><td align="left" balign="left">+ calculatePayment(caseCode, rule)<br/>+ currentRule(): PaymentRule<br/>+ updateRule(type, value, user)<br/>+ generatePayouts(user)</td></tr></table>>];
+  AS [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF6F0">
+    <tr><td bgcolor="#D5EAD9"><b>AppointmentService</b></td></tr>
+    <tr><td align="left" balign="left">+ create / reschedule / cancel<br/>~ checkConflict(...)<br/>+ sendReminder / sendDueReminders</td></tr></table>>];
+  CS [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF6F0">
+    <tr><td bgcolor="#D5EAD9"><b>CaseService</b></td></tr>
+    <tr><td align="left" balign="left">+ createDentalCase / createPodiatryCase<br/>+ recordActualCost / complete<br/>+ review(code, approve, user)</td></tr></table>>];
+  BS [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF6F0">
+    <tr><td bgcolor="#D5EAD9"><b>BudgetService</b></td></tr>
+    <tr><td align="left" balign="left">+ ensureEstimateFits(...)<br/>+ recordPayment / createInvoice<br/>+ summary(patientCode, user)</td></tr></table>>];
+  RLS [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF6F0">
+    <tr><td bgcolor="#D5EAD9"><b>RecordLockService</b></td></tr>
+    <tr><td align="left" balign="left">+ acquire / release<br/>+ assertHeldBy(patientId, user)<br/>+ status(patientId)</td></tr></table>>];
+  ACS [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF6F0">
+    <tr><td bgcolor="#D5EAD9"><b>AccessControlService</b></td></tr>
+    <tr><td align="left" balign="left">+ requireRole(user, action, Role...)<br/>+ requireCanEditCase(user, case)<br/>+ canViewClinicalRecord(user)</td></tr></table>>];
+
+
+  PaymentRule -> PercentageRule [dir=back, arrowtail=empty, style=dashed];
+  PaymentRule -> FixedFeeRule [dir=back, arrowtail=empty, style=dashed];
+  Notif -> LogNotif [dir=back, arrowtail=empty, style=dashed];
+  SPS -> PaymentRule [arrowhead=vee, style=dashed, label=" uses"];
+  AS -> Notif [arrowhead=vee, label=" 1"];
+  CS -> BS [arrowhead=vee];
+  CS -> RLS [arrowhead=vee];
+  CS -> ACS [arrowhead=vee];
+}

@@ -1,0 +1,15 @@
+digraph X {
+  graph [rankdir=LR, nodesep=0.08, ranksep=0.5, fontname="Helvetica", pad=0.1];
+  node [shape=box, style="filled", fillcolor="#FBF0F0", color="#773333", fontname="Helvetica", fontsize=8.5, height=0.3];
+  edge [arrowhead=empty, color="#333333", arrowsize=0.7];
+  RT [label="RuntimeException", fillcolor="#EEEEEE", color="#555555"];
+  MCE [label=<<i>MedicalCenterException</i><br/><font point-size="7.5">abstract · carries HttpStatus</font>>];
+  RNF [label="ResourceNotFound\n404"];
+  PNF [label="PatientNotFound"]; CNF [label="CaseNotFound"]; ANF [label="AppointmentNotFound"]; SNF [label="SpecialistNotFound"];
+  RL [label="RecordLocked\n409"]; AC [label="AppointmentConflict\n409"]; DR [label="DuplicateResource\n409"];
+  BE [label="BudgetExceeded\n422"]; CNE [label="CaseNotEligible\n422"]; IO [label="InvalidOperation\n422"];
+  UA [label="UnauthorizedAction\n403"]; IPR [label="InvalidPaymentRule\n400"];
+  MCE -> RT;
+  {RNF RL AC DR BE CNE IO UA IPR} -> MCE;
+  {PNF CNF ANF SNF} -> RNF;
+}

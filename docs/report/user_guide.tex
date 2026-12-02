@@ -1,0 +1,367 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------------ packages
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{amssymb}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.3cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta,fit,calc}
+\usepackage{pgf-umlsd}
+\usepackage[hidelinks]{hyperref}
+
+% ------------------------------------------------------------------ colours and style
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{rule}{HTML}{9AA9BC}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{todo}{HTML}{B3261E}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy,citecolor=navy}
+
+\titleformat{\section}{\Large\sffamily\bfseries\color{navy}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{navy}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\sffamily\bfseries}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.6ex plus .4ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1.3ex plus .3ex}{0.5ex}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily Medical Center Management System}
+\fancyhead[R]{\small\sffamily User Guide}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
+\captionsetup{font=small,labelfont={bf,sf},labelsep=period}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.18}
+
+\lstdefinestyle{java}{language=Java,basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},
+  keywordstyle=\color{navy}\bfseries,commentstyle=\color{gray}\itshape,stringstyle=\color{teal!70!black},
+  frame=single,rulecolor=\color{rule},framesep=4pt,xleftmargin=4pt,xrightmargin=4pt,
+  showstringspaces=false,columns=fullflexible,keepspaces=true,
+  literate={€}{{\texteuro}}1}
+\lstdefinestyle{plain}{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},frame=single,
+  rulecolor=\color{rule},framesep=4pt,xleftmargin=4pt,xrightmargin=4pt,columns=fullflexible,keepspaces=true}
+
+\newcommand{\eur}{\texteuro}
+\newcommand{\tn}[2]{\texttt{\scriptsize #1\_\allowbreak #2}}
+\newcommand{\actor}[3]{%
+    \begin{scope}[shift={(#1)}]
+      \draw[thick] (0,0.55) circle (0.13); \draw[thick] (0,0.42)--(0,0.05); \draw[thick] (-0.22,0.3)--(0.22,0.3);
+      \draw[thick] (0,0.05)--(-0.16,-0.25); \draw[thick] (0,0.05)--(0.16,-0.25);
+      \node[below, align=center] at (0,-0.27) {#2};
+      \coordinate (#3) at (0,0.2);
+    \end{scope}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\todo}[1]{{\color{todo}\sffamily\bfseries [#1]}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}p{1.4cm}}
+
+% ------------------------------------------------------------------ team data
+\newcommand{\teamname}{Team 7}
+\newcommand{\step}[1]{\textsf{\bfseries\color{navy}#1}}
+\newcommand{\ep}[2]{\texttt{\small\textbf{#1}}~{\def\UrlFont{\ttfamily\small}\nolinkurl{#2}}}
+\newcommand{\repourl}{\url{https://github.com/viktoriiastepp/medical-center-system}}
+
+\begin{document}
+\sloppy
+
+% ================================================================== title
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\sffamily\large\color{navy} Computer Programming II \textbullet{} Final Project\par}
+\vspace{1.2cm}
+{\sffamily\bfseries\Huge\color{navy} Medical Center\\[4pt] Management System\par}
+\vspace{0.6cm}
+{\sffamily\Large User Guide\par}
+\vspace{0.4cm}
+{\color{rule}\rule{0.55\textwidth}{0.8pt}\par}
+\vspace{0.4cm}
+{\large How each role logs in and what they can do\par}
+\vfill
+\begin{tabular}{rl}
+\sffamily\bfseries Team & \teamname\\[2pt]
+\sffamily\bfseries Members & Alejandro Zapata, Viktoriia Stepanenko,\\
+ & Kohana Rakipi, Alesia Dako\\[2pt]
+\sffamily\bfseries Repository & \repourl\\[2pt]
+\sffamily\bfseries Date & 4 December 2026
+\end{tabular}
+\vspace{2cm}
+\end{titlepage}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+\vspace{1em}
+
+% ================================================================== 1
+\section{Getting Started}
+
+\subsection{Start the application}
+You need Java~21; nothing else has to be installed. The database is built in and starts with fresh sample data every time.
+\begin{lstlisting}[style=plain]
+java -jar Team7_MedicalCenter.jar
+\end{lstlisting}
+Wait for the line \code{Started MedicalCenterApplication}. The application uses port 8080. To stop it, press \textsf{Ctrl+C} in the same terminal.
+
+\subsection{Open the user interface}
+Open \textbf{\url{http://localhost:8080/swagger-ui.html}} in a web browser. Swagger UI lists every function of the system, grouped by area (patients, appointments, cases, finance, \ldots).
+
+\subsection{Log in}
+\begin{enumerate}
+  \item Click the green \step{Authorize} button at the top right.
+  \item Enter the username for your role (table below) and the password \textbf{\code{demo123}}.
+  \item Click \step{Authorize}, then \step{Close}.
+\end{enumerate}
+To switch user, click \step{Authorize}, then \step{Logout}, and log in again. You can check who is logged in with \ep{GET}{/api/me}.
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Role} & \textbf{Username} & \textbf{Password} & \textbf{Person in the sample data}\\\midrule
+Receptionist & \code{reception} & \code{demo123} & Laura Garcia\\
+Dentist & \code{dr.brown} & \code{demo123} & Dr.\ Michael Brown\\
+Podiatrist & \code{dr.wilson} & \code{demo123} & Dr.\ Sarah Wilson\\
+Finance & \code{finance} & \code{demo123} & Carlos Ruiz\\
+System administrator & \code{admin} & \code{demo123} & System Administrator\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Using a function}
+\begin{enumerate}
+  \item Click the function to open it, e.g.\ \ep{GET}{/api/patients/{code}}.
+  \item Click \step{Try it out}.
+  \item Fill in the fields. For functions that send data, edit the JSON in the \emph{Request body} box (examples are given in this guide).
+  \item Click \step{Execute}. The answer appears below under \emph{Server response}, with a status code.
+\end{enumerate}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Code} & \textbf{Meaning}\\\midrule
+200 / 201 / 204 & Success (201: something was created; 204: done, nothing to show).\\
+400 & The input is wrong. The response lists each wrong field and why.\\
+401 & You are not logged in. Click \step{Authorize}.\\
+403 & Your role is not allowed to do this.\\
+404 & No record with that ID exists.\\
+405 & This HTTP method is not supported for this endpoint.\\
+409 & Conflict: the record is being edited by someone else, the time slot is taken, or the value already exists.\\
+422 & A business rule was broken, e.g.\ over budget or a case that is not approved yet. The message explains which.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Sample data}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Item} & \textbf{Sample values}\\\midrule
+Patients & PAT-0001 John Smith (two cases, budget \eur500), PAT-0002 Mary Jones, PAT-0003 Peter White\\
+Specialists & ID 1 Dr.\ Michael Brown (dentistry), ID 2 Dr.\ Sarah Wilson (podiatry)\\
+Departments & DENTISTRY and PODIATRY\\
+Cases & DEN-001 and POD-001 (John Smith, completed and approved); POD-002 (Mary Jones, open)\\
+Appointments & APT-1001 to APT-1007: three today, two tomorrow (APT-1007 occupies Dr.\ Brown tomorrow 10:00--10:45)\\
+\bottomrule
+\end{tabularx}
+
+% ================================================================== 2
+\section{Editing a Patient Record: the Edit Lock}
+Only one person can edit a patient's record at a time. Before changing a patient's details, or creating or editing one of their cases, request edit access:
+\begin{enumerate}
+  \item \ep{POST}{/api/patients/{code}/lock} with the patient code (e.g.\ \code{PAT-0001}). The answer shows that you hold the lock and when it expires (15 minutes).
+  \item Make your changes.
+  \item Release the lock with \ep{DELETE}{/api/patients/{code}/lock} so colleagues can edit.
+\end{enumerate}
+If a colleague is editing, you receive \textbf{409} with a message such as \emph{``currently being edited by dr.brown until 10:45''}. You can still \emph{view} the record while it is locked. A forgotten lock expires automatically after 15 minutes. Use \ep{GET}{/api/patients/{code}/lock} to see who holds it.
+
+% ================================================================== 3
+\section{Receptionist}
+\textbf{Log in as} \code{reception}. You manage patients, appointments, reminders and the list of specialists, and can record patient payments. You cannot see clinical notes.
+
+\subsection{Register a patient}
+\ep{POST}{/api/patients}. The system gives the patient the next free ID (e.g.\ PAT-0004). First name, last name, date of birth (in the past) and phone are required; the e-mail must be valid and not already registered.
+\begin{lstlisting}[style=plain]
+{"firstName":"Anna","lastName":"Lopez","dateOfBirth":"1992-04-01",
+ "phone":"+34 611 111 111","email":"anna@example.com","address":"Madrid",
+ "emergencyContact":"Luis Lopez","medicalInformation":"No known allergies"}
+\end{lstlisting}
+
+\subsection{Find and update a patient}
+\begin{itemize}
+  \item Search: \ep{GET}{/api/patients} with \code{query} = part of a name or an ID (leave empty to list all).
+  \item View: \ep{GET}{/api/patients/{code}}; the patient's appointments: \ep{GET}{/api/patients/{code}/appointments}.
+  \item Update: request the edit lock (Section 2), then \ep{PUT}{/api/patients/{code}} with the full form, then release the lock.
+\end{itemize}
+
+\subsection{Book and manage appointments}
+\begin{itemize}
+  \item Find specialist IDs with \ep{GET}{/api/specialists}.
+  \item Book: \ep{POST}{/api/appointments}. The start time must be in the future. If the specialist already has an overlapping pending or confirmed appointment, you get \textbf{409}; back-to-back slots are allowed.
+\begin{lstlisting}[style=plain]
+{"patientCode":"PAT-0004","specialistId":1,"startTime":"2026-12-10T10:00:00",
+ "durationMinutes":45,"type":"Initial consultation","confirmed":true}
+\end{lstlisting}
+  \item Reschedule: \ep{PUT}{/api/appointments/{code}/reschedule} with a body such as\\ \code{\{"startTime":"2026-12-11T09:00:00","durationMinutes":45\}}.
+  \item Change status: \ep{PUT}{/api/appointments/{code}/status} with \code{CONFIRMED}, \code{COMPLETED}, \code{CANCELLED} or \code{MISSED}. Completed, cancelled and missed appointments cannot be changed again.
+  \item Cancel: \ep{DELETE}{/api/appointments/{code}}.
+  \item Day schedule: \ep{GET}{/api/appointments} with an optional \code{date} (e.g.\ \code{2026-12-10}); today by default.
+\end{itemize}
+
+\subsection{Reminders}
+Reminders are sent automatically every hour for appointments in the next 24 hours. To send one now: \ep{POST}{/api/appointments/{code}/reminder}. All sent reminders: \ep{GET}{/api/appointments/reminders}. (This version simulates sending: reminders are logged, not e-mailed.)
+
+\subsection{Specialists and departments}
+\begin{itemize}
+  \item Departments (specialties): \ep{GET}{/api/departments}.
+  \item Add a specialist: \ep{POST}{/api/specialists}. The specialist must be linked to an existing login whose role matches the specialty (a dentist login for DENTISTRY, a podiatrist login for PODIATRY); create the login first (Section~6).
+\begin{lstlisting}[style=plain]
+{"name":"Dr. New Dentist","specialty":"DENTISTRY","username":"dr.new"}
+\end{lstlisting}
+  \item Update a specialist: \ep{PUT}{/api/specialists/{id}}. Renaming is always allowed; changing the specialty or the linked login is refused (\textbf{422}) once the specialist has cases or appointments.
+\end{itemize}
+
+\subsection{Payments and dashboard}
+Record a payment received from a patient with \ep{POST}{/api/finance/patients/{code}/payments}, e.g.\ \code{\{"amount":50,"method":"Card"\}}. A payment larger than the outstanding balance is refused. You can also view a patient's financial summary and the dashboard (see Sections 6 and 7).
+
+% ================================================================== 4
+\section{Dentist and Podiatrist}
+\textbf{Log in as} \code{dr.brown} (dentist) or \code{dr.wilson} (podiatrist). You create and edit the clinical cases \emph{you} are responsible for, in your own specialty. You can read any case, including colleagues' clinical notes, but you cannot edit cases of another specialist or another specialty (\textbf{403}).
+
+\subsection{Create a case}
+\begin{enumerate}
+  \item Request the patient's edit lock (Section 2).
+  \item Dentist: \ep{POST}{/api/cases/dental}. Podiatrist: \ep{POST}{/api/cases/podiatry}. The system assigns the case ID (DEN-002, POD-003, \ldots). The visit date must be today or earlier, and the estimate must fit within the patient's remaining budget (otherwise \textbf{422}).
+  \item Release the lock when you are done.
+\end{enumerate}
+Dental case:
+\begin{lstlisting}[style=plain]
+{"patientCode":"PAT-0001","estimatedCost":150,
+ "record":{"visitDate":"2026-12-01","diagnosis":"Dental caries","treatmentType":"Restoration",
+   "observations":"One cavity","treatmentPlan":"Restoration; follow-up",
+   "doctorNotes":"","affectedTeeth":"26","xrayTaken":true}}
+\end{lstlisting}
+Podiatry case:
+\begin{lstlisting}[style=plain]
+{"patientCode":"PAT-0002","estimatedCost":90,
+ "record":{"visitDate":"2026-12-01","diagnosis":"Plantar fasciitis",
+   "treatmentType":"Physical therapy",
+   "observations":"Heel pain","treatmentPlan":"Three sessions",
+   "doctorNotes":"","affectedArea":"Right foot",
+   "gaitAssessment":"Overpronation","skinAndNailCondition":"Normal"}}
+\end{lstlisting}
+
+\subsection{Work on a case}
+With the patient's edit lock held:
+\begin{itemize}
+  \item Update the clinical sheet: \ep{PUT}{/api/cases/{code}/dental-record} or \ep{PUT}{.../podiatry-record}, with the same \code{record} fields as above.
+  \item Change the estimate: \ep{PUT}{/api/cases/{code}/estimate} with \code{\{"amount":180\}}.
+  \item Record the actual cost after treatment: \ep{PUT}{/api/cases/{code}/actual-cost}. The case moves to \emph{in treatment}. If the patient is now over budget, the answer contains a \code{warning}.
+  \item Complete the case: \ep{POST}{/api/cases/{code}/complete} (needs an actual cost). Finance then reviews it for payment.
+  \item Cancel a case that is not completed: \ep{POST}{/api/cases/{code}/cancel}.
+\end{itemize}
+View a case with \ep{GET}{/api/cases/{code}}, or all cases of a patient with \ep{GET}{/api/cases} and \code{patientCode}.
+
+% ================================================================== 5
+\section{Finance}
+\textbf{Log in as} \code{finance}. You manage budgets, approvals, invoices, payments and specialist pay. You see costs, but not clinical notes.
+
+\subsection{Patient finances}
+\begin{itemize}
+  \item Summary: \ep{GET}{/api/finance/patients/{code}/summary} shows budget, estimated and actual costs, remaining budget, invoiced, paid and outstanding balance, per case. For PAT-0001: budget \eur500, actual \eur300, remaining \eur200, paid \eur250, outstanding \eur50.
+  \item Set a budget: \ep{PUT}{/api/finance/patients/{code}/budget} with \code{\{"amount":600\}}.
+  \item Invoice a case: \ep{POST}{/api/finance/cases/{code}/invoice}; the invoice is for the case's actual cost, once per case.
+  \item Record a payment: \ep{POST}{/api/finance/patients/{code}/payments} with amount and method; it cannot exceed the outstanding balance.
+\end{itemize}
+
+\subsection{Approve cases and pay specialists}
+\begin{itemize}
+  \item Approve or reject a completed case: \ep{POST}{/api/cases/{code}/review} with \code{\{"approve":true\}} or \code{false}.
+  \item View the payment rule: \ep{GET}{/api/specialist-payments/rule} (default: 60\,\% of actual cost).
+  \item Change it: \ep{PUT}{/api/specialist-payments/rule}, e.g.\ \code{\{"type":"PERCENTAGE","value":60\}} or \code{\{"type":"FIXED\_FEE","value":50\}}. A percentage must be between 0 and 100 and a fee cannot be negative (\textbf{400}).
+  \item Calculate payouts: \ep{POST}{/api/specialist-payments/calculate}. Only cases that are \emph{completed and approved} are paid, each one once. With the sample data: DEN-001 \eur108 + POD-001 \eur72 = \eur180.
+  \item List payouts: \ep{GET}{/api/specialist-payments}; mark one as paid: \ep{POST}{/api/specialist-payments/{id}/pay}.
+\end{itemize}
+
+\subsection{Audit log}
+\ep{GET}{/api/audit} lists every change to costs, budgets, approvals, invoices, payments and the payment rule: who, old value, new value and when. Filter by a case or patient with \code{entityId} (e.g.\ \code{DEN-001}).
+
+% ================================================================== 6
+\section{System Administrator}
+\textbf{Log in as} \code{admin}. You manage user accounts and oversee the system. You cannot read clinical notes.
+
+\subsection{User accounts and roles}
+\begin{itemize}
+  \item List all accounts: \ep{GET}{/api/users}.
+  \item Create an account: \ep{POST}{/api/users}. The password is stored only as a BCrypt hash; spaces around the username are removed, and a username that already exists is refused (\textbf{409}).
+\begin{lstlisting}[style=plain]
+{"username":"dr.new","password":"demo123","fullName":"Dr. New Dentist","role":"DENTIST"}
+\end{lstlisting}
+  \item Change a role: \ep{PUT}{/api/users/{username}/role} with e.g.\ \code{\{"role":"FINANCE"\}}. Refused (\textbf{422}) for a user linked to a specialist, and you cannot remove your own ADMIN role.
+\end{itemize}
+
+\subsection{Oversight}
+\begin{itemize}
+  \item Dashboard: \ep{GET}{/api/dashboard} shows registered patients, today's appointments, active cases, outstanding payments and today's schedule.
+  \item Audit log: \ep{GET}{/api/audit}.
+  \item Payment rule: view and change it, as Finance does.
+  \item Patients, appointments and specialists: as Reception does.
+\end{itemize}
+
+% ================================================================== 7
+\section{Who Can Do What}
+\begin{tabularx}{\textwidth}{@{}LCCCCC@{}}
+\toprule
+\textbf{Function} & \textbf{Recep.} & \textbf{Dentist} & \textbf{Podiat.} & \textbf{Finance} & \textbf{Admin}\\\midrule
+View and search patients, lock records & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark\\
+Register patient, book and manage appointments, reminders & \checkmark & & & & \checkmark\\
+Update patient details (with lock) & \checkmark & \checkmark & \checkmark & & \checkmark\\
+Create and edit own dental case & & \checkmark & & & \\
+Create and edit own podiatry case & & & \checkmark & & \\
+Read clinical notes & & \checkmark & \checkmark & & \\
+Financial summary & \checkmark & & & \checkmark & \checkmark\\
+Record patient payment & \checkmark & & & \checkmark & \\
+Set budget, change payment rule & & & & \checkmark & \checkmark\\
+Maintain specialists and departments & \checkmark & & & & \checkmark\\
+Create user accounts, change roles & & & & & \checkmark\\
+Approve cases, invoice, calculate and pay specialists & & & & \checkmark & \\
+Audit log & & & & \checkmark & \checkmark\\
+Dashboard & \checkmark & & & \checkmark & \checkmark\\
+\bottomrule
+\end{tabularx}
+
+\section{Common Messages}
+\begin{tabularx}{\textwidth}{@{}p{5.6cm}L@{}}
+\toprule
+\textbf{Message} & \textbf{What to do}\\\midrule
+``Please log in with a valid username and password'' (401) & Click \step{Authorize} and log in again.\\
+``\ldots is not allowed to \ldots'' (403) & Your role cannot do this; ask the right colleague.\\
+``Request edit access to this patient's record before making changes'' (409) & Lock the patient first (Section 2).\\
+``currently being edited by \ldots until \ldots'' (409) & Wait, or ask your colleague to release the lock.\\
+``\ldots already has appointment \ldots'' (409) & Choose another time or specialist.\\
+``Estimated cost \ldots exceeds the patient's remaining budget'' (422) & Lower the estimate, or ask Finance to raise the budget.\\
+``Only COMPLETED and APPROVED cases can be paid'' (422) & Complete the case, then have Finance approve it.\\
+``Validation failed'' (400) & Read \code{fieldErrors} and correct the listed fields.\\
+``This HTTP method is not supported for this endpoint'' (405) & Use the method shown in Swagger (GET, POST, PUT or DELETE).\\
+``Cannot change the role of a user who is linked to a specialist'' (422) & Keep the role, or unlink the specialist first.\\
+\bottomrule
+\end{tabularx}
+
+\end{document}
