@@ -7,3 +7,6 @@ target/
 
 # Local Blackboard submission staging (do not commit JAR/ZIP)
 out/
+
+# Local demo/video plan (not for submission or GitHub)
+DEMO_SCRIPT.md

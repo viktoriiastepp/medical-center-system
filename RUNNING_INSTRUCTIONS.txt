@@ -83,5 +83,5 @@ MEDICAL CENTER MANAGEMENT SYSTEM - RUNNING INSTRUCTIONS
    or: mvn clean package
 
    Expected: Tests run: 100, Failures: 0 (88 unit + 12 integration).
-   Coverage report: target/site/jacoco/index.html (~73% instruction coverage).
+   Coverage report: target/site/jacoco/index.html (72% instruction coverage overall; 82.9% line coverage on the service package).
    JAR output: target/Team7_MedicalCenter.jar

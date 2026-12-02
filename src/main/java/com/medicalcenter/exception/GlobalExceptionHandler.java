@@ -1,5 +1,6 @@
 package com.medicalcenter.exception;
 
+import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -37,7 +38,7 @@ public class GlobalExceptionHandler {
             fields.putIfAbsent(error.getField(), error.getDefaultMessage());
         }
         ErrorResponse body = new ErrorResponse(LocalDateTime.now(), 400, "Bad Request",
-                "Validation failed for " + fields.size() + " field(s)", request.getRequestURI(), fields);
+                "Validation failed for " + fields.size() + " field(s)", requestPath(request), fields);
         return ResponseEntity.badRequest().body(body);
     }
 
@@ -70,6 +71,19 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message, HttpServletRequest request) {
         return ResponseEntity.status(status)
-                .body(ErrorResponse.of(status.value(), status.getReasonPhrase(), message, request.getRequestURI()));
+                .body(ErrorResponse.of(status.value(), status.getReasonPhrase(), message, requestPath(request)));
+    }
+
+    /** Prefer the original URL when Spring has forwarded to /error. */
+    private static String requestPath(HttpServletRequest request) {
+        Object original = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
+        if (original instanceof String path && !path.isBlank()) {
+            return path;
+        }
+        original = request.getAttribute(RequestDispatcher.FORWARD_REQUEST_URI);
+        if (original instanceof String path && !path.isBlank()) {
+            return path;
+        }
+        return request.getRequestURI();
     }
 }

@@ -8,7 +8,7 @@
 \usepackage{amssymb}
 \usepackage[english]{babel}
 \usepackage{microtype}
-\usepackage[a4paper,margin=2.3cm,headheight=14pt]{geometry}
+\usepackage[a4paper,margin=2.0cm,headheight=14pt]{geometry}
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{booktabs}
@@ -178,16 +178,7 @@ The product is a self-contained back-end application. Clients (Swagger UI, Postm
 Patient management; appointment scheduling with conflict detection and reminders; dental and podiatry case management; budget, invoice and payment tracking; configurable specialist payment calculation; patient record locking; audit logging; role-based login; user-account and specialist management; an administration dashboard.
 
 \subsection{Users and roles}
-\begin{tabularx}{\textwidth}{@{}lL@{}}
-\toprule
-\textbf{Role} & \textbf{Main responsibilities and permissions}\\\midrule
-Receptionist & Registers, searches and updates patients; books, reschedules and cancels appointments; sends reminders; records patient payments; maintains specialists and departments; cannot read clinical notes.\\
-Dentist & Creates and edits \emph{own} dental cases: diagnosis, affected teeth, treatment plan, estimated and actual cost.\\
-Podiatrist & Creates and edits \emph{own} podiatry cases: foot assessment, gait, skin and nails, treatment plan, costs.\\
-Finance / Accountant & Sets budgets, approves or rejects completed cases, issues invoices, records payments, configures the payment rule, calculates specialist payouts, reads the audit log.\\
-System administrator & Creates user accounts and changes roles; configures the payment rule; views the dashboard and the audit log; can register patients, book appointments and maintain specialists; cannot read clinical notes.\\
-\bottomrule
-\end{tabularx}
+Five roles use the system: receptionist, dentist, podiatrist, finance and system administrator. Who may do what is summarised in the access-control matrix in Section~\ref{sec:access-control}; clinical notes stay hidden from reception, finance and admin.
 
 \subsection{Constraints and assumptions}
 Java 21, Maven and Spring Boot 3.5; H2 in-memory database so the JAR runs with no setup; all sample data is invented; reminders are simulated (logged), no real e-mail is sent; money is always \code{BigDecimal} with two decimals.
@@ -342,7 +333,7 @@ The end-to-end workflow of Appendix~I is shown as an activity diagram in Figure~
 
 \begin{figure}[H]
 \centering
-\includegraphics[height=0.56\textheight]{figures/activity.pdf}
+\includegraphics[height=0.42\textheight]{figures/activity.pdf}
 \caption{Activity diagram of the main workflow, including the three handled error paths.}
 \label{fig:activity}
 \end{figure}
@@ -371,14 +362,14 @@ Figure~\ref{fig:class-domain} shows the domain model and Figure~\ref{fig:class-s
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{figures/class_domain.pdf}
+\includegraphics[width=0.88\textwidth]{figures/class_domain.pdf}
 \caption{Domain model. \code{ClinicalRecord} is abstract; \code{DentalRecord} and \code{PodiatryRecord} specialise it. A case owns its clinical record (composition).}
 \label{fig:class-domain}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/class_services.pdf}
+\includegraphics[width=0.82\textwidth]{figures/class_services.pdf}
 \caption{Service layer and strategy interfaces. Dashed arrows with open heads are interface realisations.}
 \label{fig:class-services}
 \end{figure}
@@ -411,7 +402,7 @@ Access modifiers & Package-private helpers (\code{checkConflict}, \code{nextCode
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/er.pdf}
+\includegraphics[width=0.85\textwidth]{figures/er.pdf}
 \caption{Entity-relationship diagram (crow's-foot notation). The standalone tables \code{audit\_entry}, \code{reminder\_log} and \code{payment\_rule\_config} have no foreign keys and are omitted.}
 \label{fig:er}
 \end{figure}
@@ -481,6 +472,7 @@ A new \emph{estimate} that would exceed the remaining budget is rejected (\code{
 The active rule is configurable by finance or an administrator. \code{PercentageRule} accepts 0--100\,\%; \code{FixedFeeRule} rejects negative fees and never pays more than the case earned. Invalid rules raise \code{InvalidPaymentRuleException} (400) before anything is saved. A payout is created only if \code{status = COMPLETED} \emph{and} \code{approval = APPROVED}; otherwise \code{CaseNotEligibleException} (422). With the default 60\,\% rule: DEN-001 pays \eur108.00, POD-001 pays \eur72.00, total \eur180.00 (Appendix F).
 
 \subsection{Access control}
+\label{sec:access-control}
 \begin{tabularx}{\textwidth}{@{}LCCCCC@{}}
 \toprule
 \textbf{Action} & \textbf{Recep.} & \textbf{Dentist} & \textbf{Podiat.} & \textbf{Finance} & \textbf{Admin}\\\midrule
@@ -506,7 +498,7 @@ All business exceptions extend the abstract \code{MedicalCenterException}, which
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=0.78\textwidth]{figures/exceptions.pdf}
+\includegraphics[width=0.65\textwidth]{figures/exceptions.pdf}
 \caption{Exception hierarchy with HTTP status codes.}
 \label{fig:exc}
 \end{figure}
@@ -582,27 +574,15 @@ Validation & \tn{recordPayment}{savesValidPaymentAndWritesAudit} & \tn{recordPay
 \end{tabularx}
 \end{small}
 
-\begin{lstlisting}[style=java]
-@Test
-void calculatePayment_appliesPercentageToActualCost() {
-    // Arrange
-    stored(TestData.completedApprovedDental());
-    // Act
-    BigDecimal payment = service.calculatePayment("DEN-001", new PercentageRule(60));
-    // Assert: 60% of €180 is €108
-    assertEquals(new BigDecimal("108.00"), payment);
-}
-\end{lstlisting}
-
-{\sloppy\textbf{Tests that can fail.} The tests detect real defects when the code is broken on purpose. For example, changing the default rate in \code{SpecialistPaymentService} from 60 to 50 makes \tn{generatePayouts}{paysOnlyEligibleCases} fail, because it expects \eur180; in \code{Appointment.overlaps}, changing \code{start.isBefore(...)} to \code{!start.isAfter(...)} makes \tn{create}{allowsBackToBackSlots} fail; giving finance access to clinical notes makes \tn{receptionist}{cannotSeeClinicalNotes} fail.\par}
+{\sloppy\textbf{Tests that can fail.} Changing the default rate in \code{SpecialistPaymentService} from 60 to 50 makes \tn{generatePayouts}{paysOnlyEligibleCases} fail (expects \eur180); flipping the overlap check in \code{Appointment.overlaps} makes \tn{create}{allowsBackToBackSlots} fail; giving finance access to clinical notes makes \tn{receptionist}{cannotSeeClinicalNotes} fail.\par}
 
 \subsection{Coverage}
 JaCoCo runs with every \code{mvn test}. Line coverage of the service package is \covservice, above the required 70\,\% (Figure~\ref{fig:jacoco}). The HTML report is included in the submission ZIP, in the folder \code{coverage-report}.
 
 \begin{figure}[H]
 \centering
-\IfFileExists{figures/jacoco100.png}{\includegraphics[width=\textwidth]{figures/jacoco100.png}}{\fbox{\parbox[c][2.5cm][c]{0.9\textwidth}{\centering\todo{New JaCoCo screenshot after the 100-test run: save as figures/jacoco100.png}}}}
-\caption{JaCoCo report after \code{mvn clean test} (100 tests). Line coverage of \code{com.medicalcenter.service}: \textbf{\covservice}. The required minimum is 70\,\%.}
+\IfFileExists{figures/jacoco100.png}{\includegraphics[width=0.88\textwidth]{figures/jacoco100.png}}{\fbox{\parbox[c][2.5cm][c]{0.9\textwidth}{\centering\todo{New JaCoCo screenshot after the 100-test run: save as figures/jacoco100.png}}}}
+\caption{JaCoCo after \code{mvn clean test} (100 tests). Service-package line coverage: \textbf{\covservice} (minimum 70\,\%). Overall instruction coverage is 72\,\%.}
 \label{fig:jacoco}
 \end{figure}
 
@@ -611,32 +591,32 @@ JaCoCo runs with every \code{mvn test}. Line coverage of the service package is 
 \section{AI Usage Log}
 Following the course guidelines, we report our use of AI openly. The \textbf{design and the code were written by the team}. We used Claude (Anthropic) as a helper: to explain compiler and runtime errors, to suggest how to format or tidy a method we had already drafted, to review edge cases, and to help structure diagrams and the first draft of this report. We did \emph{not} generate the whole project or whole layers from a single prompt. Every member remains responsible for the code they committed and can explain and change it.
 
-The team designed the packages, entities and rules from the brief; installed and configured the toolchain (Java~21, Maven, Git, VS Code); created and managed the GitHub repository; integrated the work in 24 commits, each member committing their own slice from their own account in dependency order; ran the build and the full test suite before every push; tested every feature manually in Swagger UI, including deliberate error cases; and studied the code each of us owns. After integration, Alejandro reviewed the running system, found three defects and fixed them (an expired-lock takeover race, a demo booking that failed in the afternoon, and unsupported HTTP methods returning 500 instead of 405), and extended the system with user-account and specialist management plus further unit tests. All data given to any tool was invented.
+We designed packages and rules ourselves, integrated the work in 27 commits from our own accounts, ran every build and test before pushing, and checked features in Swagger. After integration, Alejandro fixed three defects (expired-lock race, afternoon conflict demo, 405 for unsupported methods) and added user/specialist management. All data given to any tool was invented.
 
 \begin{small}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.2cm}L@{}}
 \toprule
-\textbf{Where in the code} & \textbf{Tool} & \textbf{What we asked for} & \textbf{What we changed} & \textbf{How we tested it}\\\midrule\endhead
-Patient and appointment services, reminders, project setup & Claude & Clarify Spring Boot / Maven setup; debug overlap and ID-generation mistakes; tidy formatting & Team wrote the services and tests; used AI only for debugging and formatting & 20 unit tests; overlap, back-to-back and reminder checked by hand in Swagger\\
-Clinical records, case service, access control, login & Claude & Explain BCrypt / security config errors; review access-rule edge cases; format classes & Team wrote the model, services and security; adjusted AI suggestions to match our packages and exceptions & 14 unit tests; 403 for a podiatrist and hidden notes for reception checked in Swagger\\
-Budget, payments, payment rules, audit, dashboard & Claude & Debug \code{BigDecimal} / eligibility mistakes; suggest test cases; format & Team wrote the financial services and strategy rules; rejected suggestions that mixed budget with invoice & 28 unit tests; \eur200 / \eur50 / \eur180 checked by hand in Swagger\\
-Record lock, exception handling, sample data, integration tests & Claude & Debug locking races and exception-handler wiring; format & Team wrote the lock and global handler; added the unique-constraint and timeout behaviour ourselves & 11 unit and 12 integration tests, incl.\ two-thread lock tests; 409 and read-only view checked in Swagger\\
-Review fixes: lock race, 405, APT-1007; user and specialist management (Alejandro) & Claude & Help locate the expired-lock race and format new admin services; sanity-check 422 guards & Alejandro implemented \code{@Version} on \code{RecordLock}, the 405 handler, the tomorrow appointment seed, username trim, and the specialty/role guards & New unit and integration tests; all 100 tests pass; retested in Swagger and against the JAR\\
-Diagrams and report & Claude & Help draft diagram layouts and report structure; rephrase awkward sentences & Team supplied the content, numbers and design decisions; corrected AI wording (including this AI log) against the code & Checked against the code, JaCoCo (\covservice\ on services) and the brief\\
+\textbf{Area} & \textbf{How Claude helped} & \textbf{What the team owned}\\\midrule
+Patients, appointments, reminders & Debug overlap / ID generation; tidy formatting & Services, tests, Swagger checks\\
+Cases, access control, login & Explain BCrypt errors; review edge cases & Model, security, 403/hidden-notes checks\\
+Finance, payments, audit & Debug \code{BigDecimal} / eligibility; suggest tests & Strategy rules; \eur200/\eur50/\eur180 checks\\
+Record lock, errors, integration tests & Debug races and handler wiring & Unique constraint, timeout, two-thread tests\\
+Review fixes and admin APIs & Locate expired-lock race; format new services & \code{@Version}, 405, APT-1007, role guards\\
+Diagrams and this report & Draft layouts; rephrase sentences & Content, numbers and wording checked against code\\
 \bottomrule
-\end{longtable}
+\end{tabularx}
 \end{small}
 
 % ================================================================== 10 Contribution
 \needspace{14\baselineskip}
 \section{Team Contribution}
-Each member owns one vertical slice, from entities to tests, and committed it under their own account (24 commits in total, see the Git history).
+Each member owns one vertical slice, from entities to tests, and committed it under their own account (27 commits in total, see the Git history).
 
 \begin{small}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\centering\arraybackslash}p{1.5cm}LL@{}}
 \toprule
 \textbf{Member} & \textbf{Commits} & \textbf{Code} & \textbf{Report and presentation}\\\midrule
-Alejandro Zapata & 7 & Project setup, patients, appointments, conflict check, reminders, patient and appointment endpoints; review fixes, user and specialist management & Use cases, demo video\\
+Alejandro Zapata & 10 & Project setup, patients, appointments, conflict check, reminders, patient and appointment endpoints; review fixes, user and specialist management; submission polish & Use cases, demo video\\
 Viktoriia Stepanenko & 7 & Roles and users, clinical record hierarchy, cases, access control, login and security, case endpoints, final build name & Requirements, class diagram, user guide, repository owner\\
 Kohana Rakipi & 4 & Budget, invoice, payment, payment rules, specialist payouts, audit, dashboard, finance endpoints & ER diagram and schema, AI usage log\\
 Alesia Dako & 6 & Exceptions and error handling, record lock, sample data, Swagger, integration tests, README & Design decisions, testing summary, report assembly, JAR\\

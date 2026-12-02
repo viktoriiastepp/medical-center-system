@@ -2,6 +2,7 @@ package com.medicalcenter.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.medicalcenter.exception.ErrorResponse;
+import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -56,6 +57,19 @@ public class SecurityConfig {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         objectMapper.writeValue(response.getOutputStream(),
-                ErrorResponse.of(status.value(), status.getReasonPhrase(), message, request.getRequestURI()));
+                ErrorResponse.of(status.value(), status.getReasonPhrase(), message, requestPath(request)));
+    }
+
+    /** Prefer the original URL when Spring has forwarded to /error. */
+    private static String requestPath(HttpServletRequest request) {
+        Object original = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
+        if (original instanceof String path && !path.isBlank()) {
+            return path;
+        }
+        original = request.getAttribute(RequestDispatcher.FORWARD_REQUEST_URI);
+        if (original instanceof String path && !path.isBlank()) {
+            return path;
+        }
+        return request.getRequestURI();
     }
 }
