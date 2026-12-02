@@ -52,8 +52,9 @@ MEDICAL CENTER MANAGEMENT SYSTEM - RUNNING INSTRUCTIONS
        "type": "Conflict demo",
        "confirmed": true
      }
-     Replace <tomorrow> with tomorrow's date, e.g. 2026-12-02T10:00:00.
-     APT-1007 already occupies Dr. Brown tomorrow 10:00–10:45.
+     Replace <tomorrow> with tomorrow's date (YYYY-MM-DD), then append T10:00:00.
+     APT-1007 already occupies Dr. Brown tomorrow 10:00–10:45, so this returns 409.
+
    - Unsupported method: PATCH /api/patients/PAT-0001 -> 405 with the standard JSON error body
    - As admin: user management
      GET  /api/users

@@ -591,32 +591,32 @@ JaCoCo runs with every \code{mvn test}. Line coverage of the service package is 
 \section{AI Usage Log}
 Following the course guidelines, we report our use of AI openly. The \textbf{design and the code were written by the team}. We used Claude (Anthropic) as a helper: to explain compiler and runtime errors, to suggest how to format or tidy a method we had already drafted, to review edge cases, and to help structure diagrams and the first draft of this report. We did \emph{not} generate the whole project or whole layers from a single prompt. Every member remains responsible for the code they committed and can explain and change it.
 
-We designed packages and rules ourselves, integrated the work in 27 commits from our own accounts, ran every build and test before pushing, and checked features in Swagger. After integration, Alejandro fixed three defects (expired-lock race, afternoon conflict demo, 405 for unsupported methods) and added user/specialist management. All data given to any tool was invented.
+We designed packages and rules ourselves, integrated the work in 28 commits from our own accounts, ran every build and test before pushing, and checked features in Swagger. After integration, Alejandro fixed three defects (expired-lock race, afternoon conflict demo, 405 for unsupported methods) and added user/specialist management. All data given to any tool was invented.
 
 \begin{small}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.2cm}L@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
 \toprule
-\textbf{Area} & \textbf{How Claude helped} & \textbf{What the team owned}\\\midrule
-Patients, appointments, reminders & Debug overlap / ID generation; tidy formatting & Services, tests, Swagger checks\\
-Cases, access control, login & Explain BCrypt errors; review edge cases & Model, security, 403/hidden-notes checks\\
-Finance, payments, audit & Debug \code{BigDecimal} / eligibility; suggest tests & Strategy rules; \eur200/\eur50/\eur180 checks\\
-Record lock, errors, integration tests & Debug races and handler wiring & Unique constraint, timeout, two-thread tests\\
-Review fixes and admin APIs & Locate expired-lock race; format new services & \code{@Version}, 405, APT-1007, role guards\\
-Diagrams and this report & Draft layouts; rephrase sentences & Content, numbers and wording checked against code\\
+\textbf{Where in the code} & \textbf{Tool} & \textbf{What we asked for} & \textbf{What we changed} & \textbf{How we tested it}\\\midrule\endhead
+Patient and appointment services, reminders, project setup & Claude & Clarify Spring Boot / Maven setup; debug overlap and ID-generation mistakes; tidy formatting & Team wrote the services and tests; used AI only for debugging and formatting & 20 unit tests; overlap, back-to-back and reminder checked by hand in Swagger\\
+Clinical records, case service, access control, login & Claude & Explain BCrypt / security config errors; review access-rule edge cases; format classes & Team wrote the model, services and security; adjusted AI suggestions to match our packages and exceptions & 14 unit tests; 403 for a podiatrist and hidden notes for reception checked in Swagger\\
+Budget, payments, payment rules, audit, dashboard & Claude & Debug \code{BigDecimal} / eligibility mistakes; suggest test cases; format & Team wrote the financial services and strategy rules; rejected suggestions that mixed budget with invoice & 28 unit tests; \eur200 / \eur50 / \eur180 checked by hand in Swagger\\
+Record lock, exception handling, sample data, integration tests & Claude & Debug locking races and exception-handler wiring; format & Team wrote the lock and global handler; added the unique-constraint and timeout behaviour ourselves & 11 unit and 12 integration tests, incl.\ two-thread lock tests; 409 and read-only view checked in Swagger\\
+Review fixes: lock race, 405, APT-1007; user and specialist management (Alejandro) & Claude & Help locate the expired-lock race and format new admin services; sanity-check 422 guards & Alejandro implemented \code{@Version} on \code{RecordLock}, the 405 handler, the tomorrow appointment seed, username trim, and the specialty/role guards & New unit and integration tests; all 100 tests pass; retested in Swagger and against the JAR\\
+Diagrams and report & Claude & Help draft diagram layouts and report structure; rephrase awkward sentences & Team supplied the content, numbers and design decisions; corrected AI wording (including this AI log) against the code & Checked against the code, JaCoCo (\covservice\ on services) and the brief\\
 \bottomrule
-\end{tabularx}
+\end{longtable}
 \end{small}
 
 % ================================================================== 10 Contribution
 \needspace{14\baselineskip}
 \section{Team Contribution}
-Each member owns one vertical slice, from entities to tests, and committed it under their own account (27 commits in total, see the Git history).
+Each member owns one vertical slice, from entities to tests, and committed it under their own account (28 commits in total, see the Git history).
 
 \begin{small}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\centering\arraybackslash}p{1.5cm}LL@{}}
 \toprule
 \textbf{Member} & \textbf{Commits} & \textbf{Code} & \textbf{Report and presentation}\\\midrule
-Alejandro Zapata & 10 & Project setup, patients, appointments, conflict check, reminders, patient and appointment endpoints; review fixes, user and specialist management; submission polish & Use cases, demo video\\
+Alejandro Zapata & 11 & Project setup, patients, appointments, conflict check, reminders, patient and appointment endpoints; review fixes, user and specialist management; submission polish & Use cases, demo video\\
 Viktoriia Stepanenko & 7 & Roles and users, clinical record hierarchy, cases, access control, login and security, case endpoints, final build name & Requirements, class diagram, user guide, repository owner\\
 Kohana Rakipi & 4 & Budget, invoice, payment, payment rules, specialist payouts, audit, dashboard, finance endpoints & ER diagram and schema, AI usage log\\
 Alesia Dako & 6 & Exceptions and error handling, record lock, sample data, Swagger, integration tests, README & Design decisions, testing summary, report assembly, JAR\\
