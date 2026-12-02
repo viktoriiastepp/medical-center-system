@@ -35,9 +35,9 @@ mvn clean package
 
 The coverage report is written to `target/site/jacoco/index.html`.
 
-- **88 unit tests** (JUnit 5 + Mockito) on the service layer, in `src/test/java/com/medicalcenter/service` (counts toward the required unit-test total)
+- **88 unit tests** (JUnit 5 + Mockito) on the service layer, in `src/test/java/com/medicalcenter/service` (counts toward the required unit-test total; above the required 25)
 - **12 integration tests** (`@SpringBootTest`), in `src/test/java/com/medicalcenter/integration`, including two-thread record-lock races (fresh lock and expired-lock takeover)
-- **100 tests in total**, JaCoCo instruction coverage **~73%** (line coverage ~78%; see `target/site/jacoco/index.html`)
+- **100 tests in total**; JaCoCo **line coverage of `com.medicalcenter.service`: 82.9%** (required ≥70%; see `target/site/jacoco/index.html`)
 
 ## Main API areas
 
