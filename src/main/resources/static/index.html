@@ -219,7 +219,7 @@
             <p class="lead">Same patient file, different clinical sheet: affected area, gait, skin and nails.</p>
             <form id="form-podiatry" class="grid">
               <label class="field"><span>Patient ID</span>
-                <input name="patientCode" value="PAT-0001" required />
+                <input name="patientCode" value="PAT-0003" required />
               </label>
               <label class="field"><span>Estimated cost (€)</span>
                 <input name="estimatedCost" type="number" step="0.01" min="0.01" value="120" required />
@@ -293,9 +293,9 @@
               </article>
               <article>
                 <h4>Browse live tables</h4>
-                <p>While MedCenter is running, open the database console and inspect rows (for example <code>SELECT * FROM PATIENT</code>).</p>
+                <p>While MedCenter is running, administrators can open the database console and inspect rows (for example <code>SELECT * FROM PATIENT</code>). Non-admin staff are refused.</p>
                 <a class="primary link-btn" href="/h2-console" target="_blank" rel="noopener">Open database console</a>
-                <p class="hint">JDBC URL <code>jdbc:h2:mem:medicalcenter</code> · user <code>sa</code> · password empty</p>
+                <p class="hint">Sign in as <code>admin</code> / <code>demo123</code> when the browser asks. Then JDBC URL <code>jdbc:h2:mem:medicalcenter</code> · user <code>sa</code> · password empty.</p>
               </article>
               <article>
                 <h4>API for integrations</h4>
@@ -312,7 +312,7 @@
             <span class="status info" id="result-status">Idle</span>
           </div>
           <p class="message" id="result-message">Actions you take appear here with a clear outcome.</p>
-          <details>
+          <details id="result-detail">
             <summary>Technical detail</summary>
             <pre id="result-body">{}</pre>
           </details>

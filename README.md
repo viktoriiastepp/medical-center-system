@@ -15,7 +15,7 @@ java -jar target/Team7_MedicalCenter.jar
 
 Then open the form UI at **http://localhost:8080/** (type fields like a desk app), or Swagger at **http://localhost:8080/swagger-ui.html**.
 
-Data is stored in an **in-memory H2 relational database** inside the process (`jdbc:h2:mem:medicalcenter`). While the app is running you can open **http://localhost:8080/h2-console** (JDBC URL `jdbc:h2:mem:medicalcenter`, user `sa`, blank password) to browse the tables.
+Data is stored in an **in-memory H2 relational database** inside the process (`jdbc:h2:mem:medicalcenter`). While the app is running, **administrators** can open **http://localhost:8080/h2-console** (sign in as `admin` / `demo123` when the browser asks; then JDBC URL `jdbc:h2:mem:medicalcenter`, user `sa`, blank password) to browse the tables.
 
 | Role | Username | Password |
 |---|---|---|
@@ -39,7 +39,7 @@ The coverage report is written to `target/site/jacoco/index.html`.
 
 - **88 unit tests** (JUnit 5 + Mockito) on the service layer, in `src/test/java/com/medicalcenter/service` (counts toward the required unit-test total; above the required 25)
 - **12 integration tests** (`@SpringBootTest`), in `src/test/java/com/medicalcenter/integration`, including two-thread record-lock races (fresh lock and expired-lock takeover)
-- **100 tests in total**; JaCoCo **line coverage of `com.medicalcenter.service`: 82.9%** (required ≥70%; see `target/site/jacoco/index.html`)
+- **101 tests in total**; JaCoCo **line coverage of `com.medicalcenter.service`: 82.3%** (required ≥70%; see `target/site/jacoco/index.html`)
 
 ## Main API areas
 

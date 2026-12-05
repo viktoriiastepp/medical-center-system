@@ -18,8 +18,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * HTTP Basic login for every /api endpoint. Swagger stays open so the grader can explore the API.
- * Which role may do what is checked in the service layer (AccessControlService), not here.
+ * HTTP Basic login for every /api endpoint. Swagger and the staff form UI stay open so the grader
+ * can explore them; the H2 console requires ADMIN. Which role may do what on the API is checked
+ * in the service layer (AccessControlService), not here.
  */
 @Configuration
 public class SecurityConfig {
@@ -38,8 +39,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/", "/index.html", "/app.css", "/app.js", "/favicon.ico",
-                                "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
-                                "/h2-console", "/h2-console/**").permitAll()
+                                "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/h2-console", "/h2-console/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .httpBasic(Customizer.withDefaults())

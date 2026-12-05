@@ -167,6 +167,18 @@ class CaseServiceTest {
     }
 
     @Test
+    void updateEstimate_rejectsCompletedCase() {
+        stored(TestData.dentalCase("DEN-001", CaseStatus.COMPLETED, ApprovalStatus.APPROVED, "200", "180"));
+
+        InvalidOperationException ex = assertThrows(InvalidOperationException.class,
+                () -> service.updateEstimate("DEN-001", new BigDecimal("100"), TestData.dentist()));
+
+        assertTrue(ex.getMessage().contains("COMPLETED"));
+        assertTrue(ex.getMessage().contains("estimate can no longer change"));
+        verify(auditService, never()).record(any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
     void complete_rejectsCaseWithoutActualCost() {
         stored(TestData.openDentalCase());
 

@@ -102,6 +102,10 @@ public class CaseService {
     @Transactional
     public MedicalCase updateEstimate(String code, BigDecimal estimate, UserAccount actor) {
         MedicalCase medicalCase = editableCase(code, actor);
+        if (medicalCase.getStatus() == CaseStatus.COMPLETED || medicalCase.getStatus() == CaseStatus.CANCELLED) {
+            throw new InvalidOperationException("Case " + code + " is " + medicalCase.getStatus()
+                    + "; its estimate can no longer change");
+        }
         BigDecimal value = Money.requirePositive(estimate, "Estimated cost");
         budgetService.ensureEstimateFits(medicalCase.getPatient(), medicalCase, value);
         BigDecimal old = medicalCase.getEstimatedCost();

@@ -27,7 +27,59 @@
     return new Date().toISOString().slice(0, 10);
   }
 
-  function showResult(ok, title, payload) {
+  function money(value) {
+    if (value === null || value === undefined || value === "") return "—";
+    const n = Number(value);
+    if (Number.isNaN(n)) return String(value);
+    return `€${n.toFixed(2)}`;
+  }
+
+  function readableSummary(payload) {
+    if (!payload || typeof payload !== "object") return "";
+
+    if (payload.patientCode && payload.remainingBudget !== undefined && payload.outstandingBalance !== undefined) {
+      const name = payload.patientName || payload.patientCode;
+      const over = payload.overBudget ? " Over budget." : "";
+      const warn = payload.warning ? ` ${payload.warning}` : "";
+      return `${name}: budget ${money(payload.budget)}, remaining ${money(payload.remainingBudget)}, outstanding ${money(payload.outstandingBalance)}.${over}${warn}`.trim();
+    }
+
+    if (Array.isArray(payload.payouts) && payload.totalPayment !== undefined) {
+      const lines = (payload.payouts || []).map((p) =>
+        `${p.specialistName || "Specialist"} on ${p.caseCode}: ${money(p.payment)}`);
+      const detail = lines.length ? ` ${lines.join("; ")}.` : "";
+      return `Specialist pay: eligible ${money(payload.totalEligible)}, total payment ${money(payload.totalPayment)}.${detail}`.trim();
+    }
+
+    if (payload.patientId !== undefined && ("locked" in payload || payload.lockedBy !== undefined)) {
+      if (!payload.locked) return `Patient file is free (not locked).`;
+      return `File held by ${payload.lockedBy} until ${payload.lockExpiry || "unknown"}.`;
+    }
+
+    if (payload.code && payload.firstName && payload.lastName && payload.dateOfBirth) {
+      return `${payload.firstName} ${payload.lastName} (${payload.code}) — phone ${payload.phone || "—"}.`;
+    }
+
+    if (payload.code && payload.specialty && payload.status) {
+      const hidden = payload.clinicalRecordHidden ? " Clinical notes hidden for this role." : "";
+      return `Case ${payload.code} (${payload.specialty}): ${payload.status}/${payload.approval}; estimate ${money(payload.estimatedCost)}, actual ${money(payload.actualCost)}.${hidden}`;
+    }
+
+    if (Array.isArray(payload)) {
+      if (payload.length === 0) return "No records found.";
+      if (payload[0]?.code && payload[0]?.firstName) {
+        return `Found ${payload.length} patient(s): ${payload.map((p) => p.code).join(", ")}.`;
+      }
+      if (payload[0]?.name && payload[0]?.specialty) {
+        return `Found ${payload.length} specialist(s): ${payload.map((s) => s.name).join(", ")}.`;
+      }
+      return `Found ${payload.length} record(s).`;
+    }
+
+    return "";
+  }
+
+  function showResult(ok, title, payload, options = {}) {
     const status = $("result-status");
     status.textContent = title;
     status.className = "status " + (ok === true ? "ok" : ok === false ? "err" : "info");
@@ -39,13 +91,19 @@
         message += (message ? "\n\n" : "") + "Please fix:\n" + lines.join("\n");
       }
       if (!message && payload.error) message = payload.error;
+      if (!message) {
+        const summary = readableSummary(payload);
+        if (summary) message = summary;
+      }
     }
     if (!message) message = ok ? "Saved successfully." : "Finished.";
     $("result-message").textContent = message;
     $("result-body").textContent = JSON.stringify(payload ?? {}, null, 2);
+    const detail = $("result-detail");
+    if (detail) detail.open = Boolean(options.expandDetail) || Boolean(options.readOnly);
   }
 
-  async function api(method, path, body) {
+  async function api(method, path, body, options = {}) {
     const headers = {
       Authorization: "Basic " + btoa(`${auth.username}:${auth.password}`),
       Accept: "application/json",
@@ -61,7 +119,8 @@
     try { data = text ? JSON.parse(text) : null; } catch { data = { raw: text }; }
     const ok = res.ok;
     const title = `${res.status} ${res.statusText || ""}`.trim();
-    showResult(ok, title, data);
+    const readOnly = method === "GET" || options.readOnly;
+    showResult(ok, title, data, { expandDetail: options.expandDetail, readOnly });
     if (!ok) {
       const err = new Error(data?.message || title);
       err.status = res.status;
@@ -241,7 +300,7 @@
 
   $("btn-summary").addEventListener("click", () => {
     const code = document.querySelector('#form-finance [name="code"]').value.trim();
-    api("GET", `/api/finance/patients/${code}/summary`);
+    api("GET", `/api/finance/patients/${code}/summary`, undefined, { expandDetail: true });
   });
 
   $("btn-bad-rule").addEventListener("click", async () => {
@@ -250,7 +309,8 @@
     } catch { /* invalid */ }
   });
 
-  $("btn-payouts").addEventListener("click", () => api("POST", "/api/specialist-payments/calculate"));
+  $("btn-payouts").addEventListener("click", () =>
+    api("POST", "/api/specialist-payments/calculate", undefined, { readOnly: true, expandDetail: true }));
 
   $("btn-pod-edit-dental").addEventListener("click", async () => {
     const code = document.querySelector('#form-access [name="caseCode"]').value.trim();

@@ -103,7 +103,7 @@
 \sffamily\bfseries Members & Alejandro Zapata, Viktoriia Stepanenko,\\
  & Kohana Rakipi, Alesia Dako\\[2pt]
 \sffamily\bfseries Repository & \repourl\\[2pt]
-\sffamily\bfseries Date & 4 December 2026
+\sffamily\bfseries Date & 5 December 2026
 \end{tabular}
 \vspace{2cm}
 \end{titlepage}
@@ -122,16 +122,18 @@ java -jar Team7_MedicalCenter.jar
 \end{lstlisting}
 Wait for the line \code{Started MedicalCenterApplication}. The application uses port 8080. To stop it, press \textsf{Ctrl+C} in the same terminal.
 
-\subsection{Open the user interface}
-Open \textbf{\url{http://localhost:8080/swagger-ui.html}} in a web browser. Swagger UI lists every function of the system, grouped by area (patients, appointments, cases, finance, \ldots).
+\subsection{Open the staff workspace (form UI)}
+Open \textbf{\url{http://localhost:8080/}} in a web browser. This is the day-to-day workspace for clinic staff: typed forms for patients, scheduling, record locks, dental and podiatry charts, and billing. Outcomes appear in the \textbf{Activity} panel on the right (plain-language summary first; raw JSON under \emph{Technical detail} if you need it).
 
-\subsection{Log in}
+Swagger UI at \textbf{\url{http://localhost:8080/swagger-ui.html}} remains available when you need every endpoint (for example finance steps that are not yet on the form panels, or API exploration).
+
+\subsection{Log in (form UI)}
 \begin{enumerate}
-  \item Click the green \step{Authorize} button at the top right.
-  \item Enter the username for your role (table below) and the password \textbf{\code{demo123}}.
-  \item Click \step{Authorize}, then \step{Close}.
+  \item On the login screen, pick a role from the dropdown or type the username.
+  \item Enter the password \textbf{\code{demo123}}.
+  \item Click \step{Enter workspace}.
 \end{enumerate}
-To switch user, click \step{Authorize}, then \step{Logout}, and log in again. You can check who is logged in with \ep{GET}{/api/me}.
+To switch user, click \step{Switch account} at the top, then sign in again.
 
 \begin{center}
 \begin{tabular}{@{}llll@{}}
@@ -146,12 +148,21 @@ System administrator & \code{admin} & \code{demo123} & System Administrator\\
 \end{tabular}
 \end{center}
 
-\subsection{Using a function}
+\subsection{Using the form workspace}
 \begin{enumerate}
-  \item Click the function to open it, e.g.\ \ep{GET}{/api/patients/{code}}.
-  \item Click \step{Try it out}.
-  \item Fill in the fields. For functions that send data, edit the JSON in the \emph{Request body} box (examples are given in this guide).
-  \item Click \step{Execute}. The answer appears below under \emph{Server response}, with a status code.
+  \item Choose a section in the left menu (Patients, Scheduling, Record access, Dentistry, Podiatry, Billing, \ldots).
+  \item Fill the fields as you would on paper (names, dates, costs, clinical sheet fields).
+  \item Click the primary button (for example \step{Save patient} or \step{Save dental case}).
+  \item Read the Activity panel: success messages name the new ID; validation and business-rule refusals list what to fix.
+\end{enumerate}
+
+Typical path for a new visit: reception registers the patient $\rightarrow$ books an appointment $\rightarrow$ the treating specialist takes the patient lock $\rightarrow$ opens a dental or podiatry case $\rightarrow$ releases the lock $\rightarrow$ finance opens the financial summary.
+
+\subsection{Optional: Swagger for the full API}
+\begin{enumerate}
+  \item Open \url{http://localhost:8080/swagger-ui.html}.
+  \item Click the green \step{Authorize} button, enter a username from the table and password \code{demo123}, then \step{Authorize} / \step{Close}.
+  \item Open a function, click \step{Try it out}, edit the JSON if needed, and click \step{Execute}.
 \end{enumerate}
 
 \begin{center}
@@ -160,7 +171,7 @@ System administrator & \code{admin} & \code{demo123} & System Administrator\\
 \textbf{Code} & \textbf{Meaning}\\\midrule
 200 / 201 / 204 & Success (201: something was created; 204: done, nothing to show).\\
 400 & The input is wrong. The response lists each wrong field and why.\\
-401 & You are not logged in. Click \step{Authorize}.\\
+401 & You are not logged in. Sign in again (form UI) or click \step{Authorize} in Swagger.\\
 403 & Your role is not allowed to do this.\\
 404 & No record with that ID exists.\\
 405 & This HTTP method is not supported for this endpoint.\\
@@ -351,7 +362,7 @@ Dashboard & \checkmark & & & \checkmark & \checkmark\\
 \begin{tabularx}{\textwidth}{@{}p{5.6cm}L@{}}
 \toprule
 \textbf{Message} & \textbf{What to do}\\\midrule
-``Please log in with a valid username and password'' (401) & Click \step{Authorize} and log in again.\\
+``Please log in with a valid username and password'' (401) & Sign in again on the form UI, or click \step{Authorize} in Swagger.\\
 ``\ldots is not allowed to \ldots'' (403) & Your role cannot do this; ask the right colleague.\\
 ``Request edit access to this patient's record before making changes'' (409) & Lock the patient first (Section 2).\\
 ``currently being edited by \ldots until \ldots'' (409) & Wait, or ask your colleague to release the lock.\\
