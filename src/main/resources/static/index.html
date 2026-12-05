@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MedCenter · Clinic workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <p class="eyebrow">Staff sign-in</p>
+      <h1>MedCenter</h1>
+      <p class="login-copy">One workspace for reception, clinicians and finance. Choose your account to continue.</p>
+      <label>Staff account
+        <select id="username">
+          <option value="reception">Laura Garcia · Reception</option>
+          <option value="dr.brown">Dr. Michael Brown · Dentistry</option>
+          <option value="dr.wilson">Dr. Sarah Wilson · Podiatry</option>
+          <option value="finance">Carlos Ruiz · Finance</option>
+          <option value="admin">System Admin</option>
+        </select>
+      </label>
+      <label>Password
+        <input id="password" type="password" value="demo123" autocomplete="current-password" />
+      </label>
+      <button type="button" id="btn-login" class="primary wide">Enter workspace</button>
+      <p class="hint">Clinic accounts use the shared staff password for this installation.</p>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <span class="mark">M</span>
+        <div>
+          <strong>MedCenter</strong>
+          <small>Clinic workspace</small>
+        </div>
+      </div>
+      <nav id="nav">
+        <button type="button" data-panel="home" class="active">Home</button>
+        <button type="button" data-panel="patient">Patients</button>
+        <button type="button" data-panel="appointment">Scheduling</button>
+        <button type="button" data-panel="lock">Record access</button>
+        <button type="button" data-panel="dental">Dentistry</button>
+        <button type="button" data-panel="podiatry">Podiatry</button>
+        <button type="button" data-panel="finance">Billing</button>
+        <button type="button" data-panel="access">Permissions</button>
+        <button type="button" data-panel="system">Infrastructure</button>
+      </nav>
+      <div class="side-user">
+        <p id="whoami">Signed in</p>
+        <button type="button" class="ghost" id="btn-switch">Switch account</button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Home</h2>
+          <p id="page-sub" class="muted">Overview of today’s clinic operations</p>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="ghost" id="btn-list-patients">All patients</button>
+          <button type="button" class="ghost" id="btn-list-specialists">Specialists</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <main>
+          <section class="panel" id="panel-home">
+            <div class="hero-card">
+              <p class="eyebrow">For your clinic</p>
+              <h3>Patients, diaries and money in one place</h3>
+              <p>Reception registers people and books diaries. Dentists and podiatrists keep specialty notes on the same patient without stepping on each other. Finance sees budgets and specialist pay — never clinical notes.</p>
+            </div>
+            <div class="stat-row">
+              <article><h4>Shared patient file</h4><p>One ID across dentistry and podiatry.</p></article>
+              <article><h4>Safe editing</h4><p>Only one clinician edits a file at a time.</p></article>
+              <article><h4>Clear money view</h4><p>Budget, invoices and payouts stay separate.</p></article>
+            </div>
+          </section>
+
+          <section class="panel hidden" id="panel-patient">
+            <h3>New patient</h3>
+            <p class="lead">Reception captures identity and contact details. The clinic ID is assigned automatically when the record is saved.</p>
+            <form id="form-patient" class="grid">
+              <label class="field"><span>First name</span>
+                <small>Required. Empty values are rejected before anything is stored.</small>
+                <input name="firstName" maxlength="60" required />
+              </label>
+              <label class="field"><span>Last name</span>
+                <small>Required, up to 60 characters.</small>
+                <input name="lastName" maxlength="60" required />
+              </label>
+              <label class="field"><span>Date of birth</span>
+                <small>Must be a past date.</small>
+                <input name="dateOfBirth" type="date" required />
+              </label>
+              <label class="field"><span>Phone</span>
+                <small>7–20 digits, optional leading +.</small>
+                <input name="phone" required placeholder="+34 611 111 111" />
+              </label>
+              <label class="field"><span>Email</span>
+                <small>Must be a valid address (name@clinic.com).</small>
+                <input name="email" type="email" required />
+              </label>
+              <label class="field"><span>Address</span>
+                <input name="address" maxlength="200" />
+              </label>
+              <label class="field full"><span>Emergency contact</span>
+                <input name="emergencyContact" maxlength="100" />
+              </label>
+              <label class="field full"><span>Medical notes for reception</span>
+                <textarea name="medicalInformation" rows="2" maxlength="2000" placeholder="Allergies, preferences…"></textarea>
+              </label>
+              <div class="actions full">
+                <button type="submit" class="primary">Save patient</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel hidden" id="panel-appointment">
+            <h3>Book an appointment</h3>
+            <p class="lead">Pick a patient, a specialist and a start time. Overlaps on the same specialist are blocked; back-to-back slots are fine.</p>
+            <form id="form-appointment" class="grid">
+              <label class="field"><span>Patient ID</span>
+                <small>Example: PAT-0004 after registration, or an existing patient.</small>
+                <input name="patientCode" required placeholder="PAT-0004" />
+              </label>
+              <label class="field"><span>Specialist</span>
+                <small>1 = Dr Brown (dentistry), 2 = Dr Wilson (podiatry).</small>
+                <select name="specialistId">
+                  <option value="1">Dr. Michael Brown · Dentistry</option>
+                  <option value="2">Dr. Sarah Wilson · Podiatry</option>
+                </select>
+              </label>
+              <label class="field"><span>Start time</span>
+                <small>Must be in the future (YYYY-MM-DDTHH:MM:SS).</small>
+                <input name="startTime" required />
+              </label>
+              <label class="field"><span>Duration (minutes)</span>
+                <input name="durationMinutes" type="number" min="1" max="480" value="45" required />
+              </label>
+              <label class="field full"><span>Visit type</span>
+                <input name="type" required value="Initial consultation" />
+              </label>
+              <label class="field"><span>Status</span>
+                <select name="confirmed"><option value="true">Confirmed</option><option value="false">Pending</option></select>
+              </label>
+              <div class="actions full">
+                <button type="submit" class="primary">Book appointment</button>
+                <button type="button" class="ghost" id="btn-conflict">Check busy slot (tomorrow 10:00)</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel hidden" id="panel-lock">
+            <h3>Record access</h3>
+            <p class="lead">When a clinician opens a file for editing, others stay in read-only until the lock expires or is released (15 minutes).</p>
+            <form id="form-lock" class="grid">
+              <label class="field"><span>Patient ID</span>
+                <input name="code" value="PAT-0001" required />
+              </label>
+              <div class="actions full">
+                <button type="button" class="primary" id="btn-lock">Start editing</button>
+                <button type="button" class="ghost" id="btn-lock-status">Who holds the file?</button>
+                <button type="button" class="ghost" id="btn-lock-read">Open read-only</button>
+                <button type="button" class="ghost" id="btn-unlock">Finish editing</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel hidden" id="panel-dental">
+            <h3>Dental visit</h3>
+            <p class="lead">Available to the treating dentist while they hold the patient file. Charting uses dental fields such as affected teeth and X-ray.</p>
+            <form id="form-dental" class="grid">
+              <label class="field"><span>Patient ID</span>
+                <input name="patientCode" value="PAT-0001" required />
+              </label>
+              <label class="field"><span>Estimated cost (€)</span>
+                <small>New estimates must fit the remaining patient budget.</small>
+                <input name="estimatedCost" type="number" step="0.01" min="0.01" value="150" required />
+              </label>
+              <label class="field"><span>Visit date</span>
+                <input name="visitDate" type="date" required />
+              </label>
+              <label class="field"><span>Diagnosis</span>
+                <input name="diagnosis" required />
+              </label>
+              <label class="field"><span>Treatment type</span>
+                <input name="treatmentType" required />
+              </label>
+              <label class="field"><span>Affected teeth</span>
+                <input name="affectedTeeth" required placeholder="e.g. 26" />
+              </label>
+              <label class="field"><span>X-ray taken</span>
+                <select name="xrayTaken"><option value="true">Yes</option><option value="false">No</option></select>
+              </label>
+              <label class="field full"><span>Observations</span>
+                <textarea name="observations" rows="2"></textarea>
+              </label>
+              <label class="field full"><span>Treatment plan</span>
+                <textarea name="treatmentPlan" rows="2"></textarea>
+              </label>
+              <div class="actions full">
+                <button type="submit" class="primary">Save dental case</button>
+                <button type="button" class="ghost" id="btn-estimate-over">Revise estimate to €900</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel hidden" id="panel-podiatry">
+            <h3>Podiatry visit</h3>
+            <p class="lead">Same patient file, different clinical sheet: affected area, gait, skin and nails.</p>
+            <form id="form-podiatry" class="grid">
+              <label class="field"><span>Patient ID</span>
+                <input name="patientCode" value="PAT-0001" required />
+              </label>
+              <label class="field"><span>Estimated cost (€)</span>
+                <input name="estimatedCost" type="number" step="0.01" min="0.01" value="120" required />
+              </label>
+              <label class="field"><span>Visit date</span>
+                <input name="visitDate" type="date" required />
+              </label>
+              <label class="field"><span>Diagnosis</span>
+                <input name="diagnosis" required />
+              </label>
+              <label class="field"><span>Treatment type</span>
+                <input name="treatmentType" required />
+              </label>
+              <label class="field"><span>Affected area</span>
+                <input name="affectedArea" required placeholder="e.g. Left heel" />
+              </label>
+              <label class="field"><span>Gait assessment</span>
+                <input name="gaitAssessment" />
+              </label>
+              <label class="field"><span>Skin and nail condition</span>
+                <input name="skinAndNailCondition" />
+              </label>
+              <label class="field full"><span>Observations</span>
+                <textarea name="observations" rows="2"></textarea>
+              </label>
+              <label class="field full"><span>Treatment plan</span>
+                <textarea name="treatmentPlan" rows="2"></textarea>
+              </label>
+              <div class="actions full">
+                <button type="submit" class="primary">Save podiatry case</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel hidden" id="panel-finance">
+            <h3>Billing</h3>
+            <p class="lead">Finance sees budget, actual costs, payments and specialist compensation. Payment rules are checked before they are saved.</p>
+            <form id="form-finance" class="grid">
+              <label class="field"><span>Patient ID</span>
+                <input name="code" value="PAT-0001" required />
+              </label>
+              <div class="actions full">
+                <button type="button" class="primary" id="btn-summary">Open financial summary</button>
+                <button type="button" class="ghost" id="btn-bad-rule">Try invalid rule (150%)</button>
+                <button type="button" class="ghost" id="btn-payouts">Calculate specialist pay</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel hidden" id="panel-access">
+            <h3>Permissions</h3>
+            <p class="lead">Each role only sees what it needs. A podiatrist cannot change a dental chart; reception never receives clinical notes.</p>
+            <form id="form-access" class="grid">
+              <label class="field"><span>Case ID</span>
+                <input name="caseCode" value="DEN-001" required />
+              </label>
+              <div class="actions full">
+                <button type="button" class="primary" id="btn-pod-edit-dental">Update dental chart</button>
+                <button type="button" class="ghost" id="btn-get-case">Open case summary</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel hidden" id="panel-system">
+            <h3>Infrastructure</h3>
+            <p class="lead">Built for a clinic that wants to run locally with no external database setup.</p>
+            <div class="infra">
+              <article>
+                <h4>Database</h4>
+                <p>Structured relational store (H2) running in memory with the application — SQL tables for patients, appointments, cases, locks and payments. Not a cloud SaaS database and not a spreadsheet file.</p>
+              </article>
+              <article>
+                <h4>Browse live tables</h4>
+                <p>While MedCenter is running, open the database console and inspect rows (for example <code>SELECT * FROM PATIENT</code>).</p>
+                <a class="primary link-btn" href="/h2-console" target="_blank" rel="noopener">Open database console</a>
+                <p class="hint">JDBC URL <code>jdbc:h2:mem:medicalcenter</code> · user <code>sa</code> · password empty</p>
+              </article>
+              <article>
+                <h4>API for integrations</h4>
+                <p>The same rules are exposed as a REST API for future systems.</p>
+                <a class="ghost link-btn" href="/swagger-ui.html" target="_blank" rel="noopener">API documentation</a>
+              </article>
+            </div>
+          </section>
+        </main>
+
+        <aside class="activity panel">
+          <div class="activity-head">
+            <h3>Activity</h3>
+            <span class="status info" id="result-status">Idle</span>
+          </div>
+          <p class="message" id="result-message">Actions you take appear here with a clear outcome.</p>
+          <details>
+            <summary>Technical detail</summary>
+            <pre id="result-body">{}</pre>
+          </details>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

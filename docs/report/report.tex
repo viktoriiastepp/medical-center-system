@@ -130,7 +130,7 @@ The system supports a private medical center offering several services, initiall
   \item calculates specialist payments with a configurable rule, only for completed and approved cases;
   \item records an audit trail of every change to costs, budgets, approvals and payment rules.
 \end{itemize}
-It is delivered as a Spring Boot REST API with an in-memory H2 database, documented and demonstrated through Swagger UI.
+It is delivered as a Spring Boot REST API with an in-memory H2 relational database, a small staff form UI at \code{/} for day-to-day clinic tasks, and Swagger UI for the full API.
 
 \subsection{State of the art}
 Commercial and open-source software already covers parts of this problem. Electronic health record and practice-management suites such as \emph{OpenEMR} (open source) combine scheduling, clinical charting and billing for general practices. Specialty products such as \emph{Dentrix} focus on dental practices, with dental charts and treatment plans. Online booking platforms such as \emph{Doctoralia} handle patient-facing appointment scheduling but not clinical records or specialist pay. Our system is deliberately smaller: it targets a multi-specialty center where specialty-specific records, a shared patient record with an edit lock, and a transparent specialist payment calculation need to live in one place.
@@ -153,12 +153,12 @@ Record lock & Exclusive edit access to a patient record, with a timeout.\\
 \section{Overall Description}
 
 \subsection{Product perspective}
-The product is a self-contained back-end application. Clients (Swagger UI, Postman or a future front end) call a REST API over HTTP using JSON. The application follows a layered architecture (Figure~\ref{fig:arch}): thin controllers, services that hold every business rule, Spring Data JPA repositories, and an H2 database. A mock notification service represents the external e-mail/SMS system.
+The product is a self-contained application. A staff form UI (static HTML served by Spring Boot) and Swagger UI both call the same REST API over HTTP using JSON. The application follows a layered architecture (Figure~\ref{fig:arch}): thin controllers, services that hold every business rule, Spring Data JPA repositories, and an H2 relational database. A mock notification service represents the external e-mail/SMS system.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[font=\sffamily\small, box/.style={draw=navy, rounded corners=3pt, fill=navy!6, minimum height=1.0cm, minimum width=2.2cm, align=center}, side/.style={draw=rule, rounded corners=3pt, fill=gray!6, align=center, font=\sffamily\scriptsize, minimum width=2.2cm}, >=Stealth]
-  \node[box] (client) {Client\\[-2pt]\scriptsize Swagger UI / Postman};
+  \node[box] (client) {Client\\[-2pt]\scriptsize Form UI / Swagger};
   \node[box, right=0.55cm of client] (sec) {Security\\[-2pt]\scriptsize HTTP Basic, BCrypt};
   \node[box, right=0.55cm of sec] (ctrl) {Controller\\[-2pt]\scriptsize thin, DTOs only};
   \node[box, right=0.55cm of ctrl, fill=navy!14, very thick] (svc) {Service\\[-2pt]\scriptsize all business rules};
@@ -256,7 +256,7 @@ NFR-14 & Privacy & Only invented sample data shall be used, in code, tests and d
 \end{itemize}
 
 \subsection{External interface requirements}
-\textbf{User interface.} The system exposes a REST API. Swagger UI (\code{/swagger-ui.html}) serves as the graphical interface for exploring and demonstrating every endpoint; it supports logging in with the \emph{Authorize} button.
+\textbf{User interface.} Staff use a form workspace at \code{/} (patients, scheduling, clinical charts, locks, billing) with typed fields and plain-language outcomes. Swagger UI (\code{/swagger-ui.html}) remains available to explore every endpoint. While the application runs, the H2 console (\code{/h2-console}) can show the relational tables (JDBC URL \code{jdbc:h2:mem:medicalcenter}).
 
 \textbf{External systems.} Reminders are sent through the \code{NotificationSender} interface. The delivered implementation is a mock that writes to the console log and the \code{reminder\_log} table; a real e-mail or SMS provider would be a new implementation of the same interface.
 
@@ -591,7 +591,7 @@ JaCoCo runs with every \code{mvn test}. Line coverage of the service package is 
 \section{AI Usage Log}
 Following the course guidelines, we report our use of AI openly. The \textbf{design and the code were written by the team}. We used Claude (Anthropic) as a helper: to explain compiler and runtime errors, to suggest how to format or tidy a method we had already drafted, to review edge cases, and to help structure diagrams and the first draft of this report. We did \emph{not} generate the whole project or whole layers from a single prompt. Every member remains responsible for the code they committed and can explain and change it.
 
-We designed packages and rules ourselves, integrated the work in 28 commits from our own accounts, ran every build and test before pushing, and checked features in Swagger. After integration, Alejandro fixed three defects (expired-lock race, afternoon conflict demo, 405 for unsupported methods) and added user/specialist management. All data given to any tool was invented.
+We designed packages and rules ourselves, integrated the work in 29 commits from our own accounts, ran every build and test before pushing, and checked features in the form UI and Swagger. After integration, Alejandro fixed three defects (expired-lock race, afternoon conflict demo, 405 for unsupported methods), added user/specialist management, and a staff form UI over the API. All data given to any tool was invented.
 
 \begin{small}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
@@ -610,13 +610,13 @@ Diagrams and report & Claude & Help draft diagram layouts and report structure; 
 % ================================================================== 10 Contribution
 \needspace{14\baselineskip}
 \section{Team Contribution}
-Each member owns one vertical slice, from entities to tests, and committed it under their own account (28 commits in total, see the Git history).
+Each member owns one vertical slice, from entities to tests, and committed it under their own account (29 commits in total, see the Git history).
 
 \begin{small}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\centering\arraybackslash}p{1.5cm}LL@{}}
 \toprule
 \textbf{Member} & \textbf{Commits} & \textbf{Code} & \textbf{Report and presentation}\\\midrule
-Alejandro Zapata & 11 & Project setup, patients, appointments, conflict check, reminders, patient and appointment endpoints; review fixes, user and specialist management; submission polish & Use cases, demo video\\
+Alejandro Zapata & 12 & Project setup, patients, appointments, conflict check, reminders, patient and appointment endpoints; review fixes, user and specialist management; staff form UI & Use cases, demo video\\
 Viktoriia Stepanenko & 7 & Roles and users, clinical record hierarchy, cases, access control, login and security, case endpoints, final build name & Requirements, class diagram, user guide, repository owner\\
 Kohana Rakipi & 4 & Budget, invoice, payment, payment rules, specialist payouts, audit, dashboard, finance endpoints & ER diagram and schema, AI usage log\\
 Alesia Dako & 6 & Exceptions and error handling, record lock, sample data, Swagger, integration tests, README & Design decisions, testing summary, report assembly, JAR\\
@@ -628,11 +628,13 @@ Alesia Dako & 6 & Exceptions and error handling, record lock, sample data, Swagg
 \appendix
 \needspace{10\baselineskip}
 \section{Running the Application}
-The full list of endpoints, with request and response examples, is available in Swagger UI.
+Staff forms are at \code{/}; the full API list is in Swagger UI. The H2 console shows the relational tables while the JAR is running.
 
 \begin{lstlisting}[style=plain]
-java -jar Team7_MedicalCenter.jar          # Java 21, no database setup
-open http://localhost:8080/swagger-ui.html    # click Authorize, password demo123
+java -jar Team7_MedicalCenter.jar             # Java 21, H2 in-memory, no setup
+open http://localhost:8080/                   # staff form UI (password demo123)
+open http://localhost:8080/swagger-ui.html    # API explorer
+open http://localhost:8080/h2-console         # JDBC jdbc:h2:mem:medicalcenter, user sa
 users: reception, dr.brown, dr.wilson, finance, admin
 mvn test                                      # 100 tests; coverage in target/site/jacoco
 \end{lstlisting}

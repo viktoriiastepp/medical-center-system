@@ -11,10 +11,16 @@ MEDICAL CENTER MANAGEMENT SYSTEM - RUNNING INSTRUCTIONS
    The application uses port 8080. Wait for the line "Started MedicalCenterApplication".
 
 3. OPEN IT
-   Swagger UI (recommended): http://localhost:8080/swagger-ui.html
-   API base URL:             http://localhost:8080/api
+   Form UI (recommended for demos): http://localhost:8080/
+   Swagger UI:                       http://localhost:8080/swagger-ui.html
+   API base URL:                     http://localhost:8080/api
+   H2 database console:              http://localhost:8080/h2-console
+     JDBC URL: jdbc:h2:mem:medicalcenter   User: sa   Password: (leave blank)
 
-   In Swagger, click "Authorize" and enter a username and password from the list below.
+   The form UI lets you type fields (name, email, …) and switch roles. Swagger still
+   works for raw API exploration: click "Authorize" and enter a login from the list below.
+
+   Data storage: in-memory H2 relational database inside the JAR (SQL tables, not cloud).
 
 4. LOGINS (one per role, all with password demo123)
    Receptionist ............ reception

@@ -13,7 +13,9 @@ mvn clean package          # compiles, runs all tests, builds target/Team7_Medic
 java -jar target/Team7_MedicalCenter.jar
 ```
 
-Then open **http://localhost:8080/swagger-ui.html**, click **Authorize**, and log in with one of the demo accounts below.
+Then open the form UI at **http://localhost:8080/** (type fields like a desk app), or Swagger at **http://localhost:8080/swagger-ui.html**.
+
+Data is stored in an **in-memory H2 relational database** inside the process (`jdbc:h2:mem:medicalcenter`). While the app is running you can open **http://localhost:8080/h2-console** (JDBC URL `jdbc:h2:mem:medicalcenter`, user `sa`, blank password) to browse the tables.
 
 | Role | Username | Password |
 |---|---|---|
